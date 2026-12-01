@@ -9,6 +9,7 @@ use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Data\FrontendRenderContextData;
 use Capell\Frontend\Facades\Frontend;
 use Capell\Frontend\Support\State\FrontendState;
+use Capell\ScreenshotFixtures\FixtureState;
 use Capell\Search\Actions\BuildSearchPageViewDataAction;
 use Capell\Search\Actions\SeedSearchScreenshotFixtureAction;
 use Capell\Search\Actions\SeedSearchScreenshotWidgetAction;
@@ -23,7 +24,6 @@ use Illuminate\Support\Facades\Route;
 use Workbench\App\Actions\AssertScreenshotFixtureEnvironmentAction;
 
 Route::middleware(['web', 'auth'])->get('/screenshot-fixtures/search/widgets/{widget}', static function (string $widget): View {
-    abort_unless(app()->environment('local', 'testing') && getenv('CAPELL_SCREENSHOT_FIXTURE') === 'record-state', 403);
     resolve(AssertScreenshotFixtureEnvironmentAction::class)->handle();
 
     $class = match ($widget) {
@@ -42,6 +42,8 @@ Route::middleware(['web', 'auth'])->get('/screenshot-fixtures/search/widgets/{wi
 });
 
 Route::middleware('web')->get('/screenshot-fixtures/search/header', static function (Request $request): View {
+    // FixtureState is the capture checkout's own class; an installed copy of the package has none, so it stays closed.
+    abort_unless(class_exists(FixtureState::class) && FixtureState::isSelectedRecordStateApplication(), 403);
     $page = resolve(SeedSearchScreenshotFixtureAction::class)->handle();
     $site = $page->site;
     abort_unless($site instanceof Site, 500);
@@ -54,6 +56,8 @@ Route::middleware('web')->get('/screenshot-fixtures/search/header', static funct
 });
 
 Route::middleware('web')->get('/screenshot-fixtures/search/results', static function (Request $request): View {
+    // FixtureState is the capture checkout's own class; an installed copy of the package has none, so it stays closed.
+    abort_unless(class_exists(FixtureState::class) && FixtureState::isSelectedRecordStateApplication(), 403);
     $page = resolve(SeedSearchScreenshotFixtureAction::class)->handle();
     $site = $page->site;
     abort_unless($site instanceof Site, 500);

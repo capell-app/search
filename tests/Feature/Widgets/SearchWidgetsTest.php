@@ -118,6 +118,34 @@ test('widget fixture routes render their own populated component instead of the 
     }
 });
 
+test('widget fixture routes stay closed in a selected application that is not disposable', function (): void {
+    // The route's own environment precheck is gone: AssertScreenshotFixtureEnvironmentAction alone must refuse it.
+    $this->actingAsAdmin();
+    View::addNamespace('workbench', dirname(__DIR__, 5) . '/workbench/resources/views');
+    require dirname(__DIR__, 3) . '/workbench/routes/screenshot-fixtures.php';
+    $application = sys_get_temp_dir() . '/capell-not-disposable-' . bin2hex(random_bytes(6));
+    mkdir($application, 0700);
+    $basePath = base_path();
+    $previous = ['CAPELL_SCREENSHOT_FIXTURE' => getenv('CAPELL_SCREENSHOT_FIXTURE'), 'CAPELL_SCREENSHOT_APP_PATH' => getenv('CAPELL_SCREENSHOT_APP_PATH')];
+    putenv('CAPELL_SCREENSHOT_FIXTURE=record-state');
+    putenv('CAPELL_SCREENSHOT_APP_PATH=' . $application);
+    app()->setBasePath((string) realpath($application));
+
+    $logs = SearchLog::query()->count();
+
+    try {
+        expect(app()->environment())->toBe('testing');
+        $this->get('/screenshot-fixtures/search/widgets/top')->assertInternalServerError();
+        expect(SearchLog::query()->count())->toBe($logs);
+    } finally {
+        app()->setBasePath($basePath);
+        rmdir($application);
+        foreach ($previous as $key => $value) {
+            putenv($value === false ? $key : $key . '=' . $value);
+        }
+    }
+});
+
 test('site search contributes overview stats instead of an overview widget', function (): void {
     $stats = collect(CapellAdmin::getOverviewStats(false));
 

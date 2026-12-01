@@ -86,6 +86,31 @@ it('renders the public search fixture with an indexed result inside the frontend
     }
 });
 
+it('refuses the public search fixtures in a selected application that is not disposable', function (): void {
+    // The header and results routes had no guard of their own and relied on the seed action throwing inside them.
+    require __DIR__ . '/../../workbench/routes/screenshot-fixtures.php';
+    $application = sys_get_temp_dir() . '/capell-not-disposable-' . bin2hex(random_bytes(6));
+    mkdir($application, 0700);
+    $basePath = base_path();
+    $previous = ['CAPELL_SCREENSHOT_FIXTURE' => getenv('CAPELL_SCREENSHOT_FIXTURE'), 'CAPELL_SCREENSHOT_APP_PATH' => getenv('CAPELL_SCREENSHOT_APP_PATH')];
+    putenv('CAPELL_SCREENSHOT_FIXTURE=record-state');
+    putenv('CAPELL_SCREENSHOT_APP_PATH=' . $application);
+    app()->setBasePath((string) realpath($application));
+
+    try {
+        expect(app()->environment())->toBe('testing');
+        $this->get('/screenshot-fixtures/search/header')->assertForbidden();
+        $this->get('/screenshot-fixtures/search/results?q=Capell+publishing+guide')->assertForbidden();
+        expect(Page::query()->where('name', 'Capell publishing guide')->exists())->toBeFalse();
+    } finally {
+        app()->setBasePath($basePath);
+        rmdir($application);
+        foreach ($previous as $key => $value) {
+            putenv($value === false ? $key : $key . '=' . $value);
+        }
+    }
+});
+
 it('declares the screenshot seed command in both manifests', function (): void {
     $manifestPath = __DIR__ . '/../../capell.json';
     $screenshotsPath = __DIR__ . '/../../docs/screenshots.json';

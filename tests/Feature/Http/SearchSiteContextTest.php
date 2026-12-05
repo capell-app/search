@@ -17,6 +17,7 @@ use Capell\Search\Models\SearchLog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Exceptions;
 
 it('scopes the native autocomplete route to the requested public domain', function (): void {
     $domain = SiteDomain::factory()->createOne(['domain' => 'search.example', 'scheme' => 'https', 'path' => null]);
@@ -146,4 +147,16 @@ it('answers 404 on results, autocomplete and click tracking while search is swit
     $this->get('https://search.example/search?q=Capell')->assertNotFound();
     $this->getJson('https://search.example/search/autocomplete?q=Capell')->assertNotFound();
     $this->postJson('https://search.example/search/click', ['query' => 'Capell'])->assertNotFound();
+});
+
+it('refuses autocomplete, and reports it, when the domain site cannot be loaded', function (): void {
+    Exceptions::fake();
+    $domain = SiteDomain::factory()->createOne(['domain' => 'search.example', 'scheme' => 'https', 'path' => null]);
+    // A site with no translation for its domain's language cannot be loaded by Core's resolver.
+    $domain->site->translations()->delete();
+    $this->mock(Search::class)->shouldNotReceive('search');
+
+    $this->getJson('https://search.example/search/autocomplete?q=Capell')->assertNotFound();
+
+    Exceptions::assertReported(fn (Exception $exception): bool => str_contains($exception->getMessage(), 'No translation found for site'));
 });

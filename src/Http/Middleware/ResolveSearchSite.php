@@ -13,6 +13,7 @@ use Capell\Frontend\Support\Loader\SiteResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 final class ResolveSearchSite
 {
@@ -22,6 +23,13 @@ final class ResolveSearchSite
         try {
             [$site, $language, $domain] = SiteResolver::resolve($request->url(), SiteLoader::getSites());
         } catch (SiteDomainNotFoundException|UrlSiteDomainNotFoundException) {
+            abort(404);
+        } catch (Throwable $throwable) {
+            // A site that cannot be loaded, such as one with no translation for the domain's
+            // language, is a configuration fault to fix. Search treats the address as having no
+            // site rather than failing the request.
+            report($throwable);
+
             abort(404);
         }
 

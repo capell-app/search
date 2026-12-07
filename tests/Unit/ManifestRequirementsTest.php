@@ -137,6 +137,7 @@ it('declares implemented search gap features contributions and actions', functio
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'admin-page',
+            'label' => 'Search settings',
             'class' => SearchSettingsPageContribution::class,
             'pageClass' => SearchSettingsPage::class,
             'labelKey' => 'capell-search::settings.title',

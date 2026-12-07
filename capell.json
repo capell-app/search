@@ -88,6 +88,7 @@
         },
         {
             "type": "admin-page",
+            "label": "Search settings",
             "class": "Capell\\Search\\Manifest\\SearchSettingsPageContribution",
             "pageClass": "Capell\\Search\\Filament\\Pages\\SearchSettingsPage",
             "labelKey": "capell-search::settings.title",
@@ -142,6 +143,9 @@
             ]
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": true,

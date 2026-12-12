@@ -12,6 +12,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Icon;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
@@ -28,7 +29,7 @@ it('builds search settings with driver, logging, and privacy controls', function
     $driverSelect = collect($components)
         ->first(fn (mixed $component): bool => $component instanceof Select && $component->getName() === 'driver');
 
-    expect($schema)->toHaveCount(2)
+    expect($schema)->toHaveCount(3)
         ->and($schema[0])->toBeInstanceOf(Grid::class)
         ->and(searchSettingsComponentNames($schema))->toContain(
             'enabled',
@@ -56,6 +57,22 @@ it('builds search settings with driver, logging, and privacy controls', function
             static fn (SearchDriver $driver): string => $driver->value,
             SearchDriver::cases(),
         ));
+});
+
+it('keeps log retention, visitor hashing and minimum query length in the collapsed Advanced section', function (): void {
+    // Catches: rarely changed settings drifting back into the main grid, or the section losing the key the Settings search uses to mark Advanced results.
+    $schema = SearchSettingsSchema::make(Schema::make());
+    $advanced = $schema[2] ?? null;
+
+    Assert::assertInstanceOf(Section::class, $advanced);
+    expect($advanced->getKey(isAbsolute: false))->toBe('advanced')
+        ->and($advanced->isCollapsed())->toBeTrue()
+        ->and(searchSettingsComponentNames([$advanced]))->toBe([
+            'log_retention_days',
+            'hash_visitor_data',
+            'minimum_query_length',
+        ])
+        ->and(searchSettingsComponentNames([$schema[0]]))->not->toContain('hash_visitor_data');
 });
 
 it('rejects destinations at the real promotion form boundary without losing author input', function (string $url): void {
@@ -106,7 +123,7 @@ it('accepts a public promotion and explains its sanitised destination without pr
     Assert::assertInstanceOf(Text::class, $belowContent[0]);
     $helper = $belowContent[0]->getContent();
     Assert::assertIsString($helper);
-    expect($helper)->toContain('/pricing?plan=team')->not->toContain('secret-value', 'token=');
+    expect($helper)->toContain('/pricing?plan=team')->not->toContain('secret-value')->not->toContain('token=');
 });
 
 it('explains search provider choices without changing their stored values', function (): void {
@@ -222,8 +239,8 @@ it('adds translated helper text to operational and promoted result settings', fu
         ->and($helperTranslations['score'])
         ->toContain('does not alter organic result ranking')
         ->and(__('capell-search::settings.promoted_results_helper'))
-        ->toContain('first results page', 'ahead of organic results')
-        ->toContain('does not alter organic ranking');
+        ->toContain('page one', 'above organic results')
+        ->toContain('without changing ranking');
 });
 
 /**

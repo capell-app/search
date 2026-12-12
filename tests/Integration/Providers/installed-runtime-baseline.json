@@ -5,7 +5,7 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
+                "commit": "ad36399b797882a3ccd556bd28327a254254df1c",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "8bf7c5bfda23ca8eb8fb76212af8366a3079a38c19e62a6aea1aaa9f9b29ac53",
                     "Providers/ConsoleServiceProvider.php": "4eed3a1c6cfac4206035d6c81d1f53b5f56e489d0ea571e95171888b2b8819c9",
@@ -420,7 +420,11 @@
                 "listeners-positions": {
                     "eloquent.deleted: Capell\\Core\\Models\\Language": [
                         {
-                            "after": null,
+                            "after": [
+                                "<package:admin>/src/Providers/AdminServiceProvider.php",
+                                "static Capell\\Admin\\Providers\\AdminServiceProvider():void",
+                                []
+                            ],
                             "before": [
                                 "<package:core>/src/Models/Concerns/HasDefault.php",
                                 "Capell\\Core\\Models\\Language(Illuminate\\Database\\Eloquent\\Model $model):void",
@@ -816,6 +820,7 @@
                                         "Capell\\Search\\Providers\\AdminServiceProvider():string bound=Capell\\Search\\Providers\\AdminServiceProvider source=025dc867af71d28708faedcd8b9413b5",
                                         []
                                     ],
+                                    "section": null,
                                     "settingsDescription": null,
                                     "settingsKey": null,
                                     "settingsLabel": [
@@ -849,6 +854,7 @@
                                         "Capell\\Search\\Providers\\AdminServiceProvider():string bound=Capell\\Search\\Providers\\AdminServiceProvider source=9d6da5d67fce4c506ff3b95d529e09b0",
                                         []
                                     ],
+                                    "section": null,
                                     "settingsDescription": null,
                                     "settingsKey": "search_overview",
                                     "settingsLabel": [
@@ -882,6 +888,7 @@
                                         "Capell\\Search\\Providers\\AdminServiceProvider():string bound=Capell\\Search\\Providers\\AdminServiceProvider source=67904bb42b2bf842ed839f97046c92ce",
                                         []
                                     ],
+                                    "section": null,
                                     "settingsDescription": null,
                                     "settingsKey": "search_overview",
                                     "settingsLabel": [

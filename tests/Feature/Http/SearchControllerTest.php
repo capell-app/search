@@ -288,7 +288,7 @@ test('click tracking route is csrf exempt for cached frontend beacons', function
 test('header click beacon preserves navigation and posts anonymous tracking data', function (): void {
     $html = view('capell-search::components.header.search-dialog')->render();
     expect($html)->toContain('vendor/capell-search/search-modal.js')
-        ->not->toContain('csrf-token', 'X-CSRF-TOKEN');
+        ->not->toContain('csrf-token')->not->toContain('X-CSRF-TOKEN');
     $process = new Process(['node', __DIR__ . '/../../Support/click-beacon-outcomes.mjs']);
     $process->setTimeout(30);
     $process->run();

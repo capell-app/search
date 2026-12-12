@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 return [
-    'promoted_url_rejected' => 'Enter a public page path or an allowed HTTP(S) URL. Administration paths and unsupported schemes cannot appear in search results. Correct this destination before saving; the title and queries can be kept.',
-    'promoted_url_normalised' => 'Public destination: :url. Private parameters, credentials or fragments removed by the public search policy will not appear in results.',
+    'advanced' => 'Advanced',
+    'promoted_url_rejected' => 'Use a public path or allowed HTTP(S) URL; admin paths and other schemes are refused. The title and queries can be kept.',
+    'promoted_url_normalised' => 'Public destination: :url. Private parameters, credentials and fragments are removed from results.',
     'driver' => 'Search driver',
     'driver_helper' => 'Where search results come from. The built-in index needs no extra service.',
     'driver_options' => [
@@ -27,7 +28,7 @@ return [
     'promoted_queries' => 'Trigger queries',
     'promoted_queries_helper' => 'Queries that trigger this best-bet entry. Matching uses the normalised query, and one term must match it exactly.',
     'promoted_results' => 'Promoted results',
-    'promoted_results_helper' => 'Add best-bet links for exact normalised query matches. Matching entries are shown on the first results page ahead of organic results; their score does not alter organic ranking.',
+    'promoted_results_helper' => 'Best-bet links for exact normalised query matches. Shown above organic results on page one without changing ranking.',
     'promoted_score' => 'Score',
     'promoted_score_helper' => 'Numeric score used to order matching promoted results after they are placed ahead of organic results; it does not alter organic result ranking.',
     'promoted_title' => 'Title',

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'advanced' => 'Erweitert',
     'promoted_url_rejected' => 'Geben Sie einen öffentlichen Seitenpfad oder eine zulässige HTTP(S)-URL ein. Administrationspfade und nicht unterstützte Schemata dürfen nicht in den Suchergebnissen erscheinen. Korrigieren Sie dieses Ziel vor dem Speichern; Titel und Suchanfragen können beibehalten werden.',
     'promoted_url_normalised' => 'Öffentliches Ziel: :url. Private Parameter, Zugangsdaten oder Fragmente, die von der öffentlichen Suchrichtlinie entfernt wurden, erscheinen nicht in den Ergebnissen.',
     'driver' => 'Suchtreiber',

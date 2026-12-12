@@ -62,9 +62,9 @@ test('suggestions and promotions respect the site and language they are configur
     $siteTwenty = collect(BuildAutocompleteQuerySuggestionsAction::run('pri', siteId: 20, languageId: 2))->pluck('query')->all();
 
     expect($siteTen)->toContain('pricing for agencies', 'pricing special', 'pricing everywhere')
-        ->not->toContain('pricing for schools', 'pricing french')
+        ->not->toContain('pricing for schools')->not->toContain('pricing french')
         ->and($siteTwenty)->toContain('pricing for schools', 'pricing everywhere', 'pricing french')
-        ->not->toContain('pricing for agencies', 'pricing special')
+        ->not->toContain('pricing for agencies')->not->toContain('pricing special')
         ->and(ResolvePromotedSearchResultsAction::run('pricing special', 20, 2))->toBe([])
         ->and(ResolvePromotedSearchResultsAction::run('pricing special', 10, 1))->toHaveCount(1);
 });

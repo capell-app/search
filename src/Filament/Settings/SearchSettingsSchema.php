@@ -62,27 +62,6 @@ final class SearchSettingsSchema implements HasSchema
                             ->label(__('capell-search::settings.record_search_logs')),
                         'capell-search::settings.record_search_logs_helper',
                     ),
-                    HelperText::apply(
-                        TextInput::make('log_retention_days')
-                            ->label(__('capell-search::settings.log_retention_days'))
-                            ->integer()
-                            ->minValue(1)
-                            ->suffix(__('capell-admin::form.days')),
-                        'capell-search::settings.log_retention_days_helper',
-                    ),
-                    HelperText::apply(
-                        Toggle::make('hash_visitor_data')
-                            ->label(__('capell-search::settings.hash_visitor_data')),
-                        'capell-search::settings.hash_visitor_data_helper',
-                    ),
-                    HelperText::apply(
-                        TextInput::make('minimum_query_length')
-                            ->label(__('capell-search::settings.minimum_query_length'))
-                            ->integer()
-                            ->minValue(1)
-                            ->maxValue(10),
-                        'capell-search::settings.minimum_query_length_helper',
-                    ),
                     ...self::searchableSourceToggles(),
                 ]),
             Section::make(__('capell-search::settings.curation'))
@@ -175,6 +154,35 @@ final class SearchSettingsSchema implements HasSchema
                         ->collapsible()
                         ->columns(2)
                         ->columnSpanFull(),
+                ]),
+            // The admin Settings screen treats a section keyed "advanced" as its Advanced section.
+            Section::make(__('capell-search::settings.advanced'))
+                ->key('advanced', isInheritable: false)
+                ->columnSpanFull()
+                ->columns(2)
+                ->collapsed()
+                ->schema([
+                    HelperText::apply(
+                        TextInput::make('log_retention_days')
+                            ->label(__('capell-search::settings.log_retention_days'))
+                            ->integer()
+                            ->minValue(1)
+                            ->suffix(__('capell-admin::form.days')),
+                        'capell-search::settings.log_retention_days_helper',
+                    ),
+                    HelperText::apply(
+                        Toggle::make('hash_visitor_data')
+                            ->label(__('capell-search::settings.hash_visitor_data')),
+                        'capell-search::settings.hash_visitor_data_helper',
+                    ),
+                    HelperText::apply(
+                        TextInput::make('minimum_query_length')
+                            ->label(__('capell-search::settings.minimum_query_length'))
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(10),
+                        'capell-search::settings.minimum_query_length_helper',
+                    ),
                 ]),
         ];
     }

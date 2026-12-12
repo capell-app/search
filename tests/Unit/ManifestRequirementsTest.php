@@ -211,15 +211,13 @@ it('declares implemented search gap features contributions and actions', functio
         ->and(class_implements(SearchConsoleCommandsContribution::class))->toContain(ExtensionContribution::class)
         ->and(class_implements(SearchSettingsContribution::class))->toContain(RegistersExtensionSetting::class)
         ->and(class_implements(SearchHealthContribution::class))->toContain(ChecksExtensionHealth::class)
-        ->and(data_get($manifest, 'contributionTraceability.deferredContributions'))->not->toContain(
-            'admin-page',
-            'console-command',
-            'dashboard-widget',
-            'health-check',
-            'model',
-            'overview-stat',
-            'route',
-            'scheduled-job',
-            'setting',
-        );
+        ->and(data_get($manifest, 'contributionTraceability.deferredContributions'))->not->toContain('admin-page')
+        ->not->toContain('console-command')
+        ->not->toContain('dashboard-widget')
+        ->not->toContain('health-check')
+        ->not->toContain('model')
+        ->not->toContain('overview-stat')
+        ->not->toContain('route')
+        ->not->toContain('scheduled-job')
+        ->not->toContain('setting');
 });

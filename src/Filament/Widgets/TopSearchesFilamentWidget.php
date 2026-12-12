@@ -21,7 +21,7 @@ final class TopSearchesFilamentWidget extends BaseWidget implements CapellFilame
     use GatedByRoleAndSettings;
 
     /** @var list<string> */
-    protected static array $rolesConfigKeys = ['admin', 'super_admin'];
+    protected static array $rolesConfigKeys = ['administrator', 'super_admin'];
 
     protected static string $settingsKey = 'top_searches';
 

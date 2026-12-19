@@ -21,6 +21,7 @@ use Capell\Search\Settings\SearchSettings;
 use Capell\Search\Support\PubliclyReadableSearch;
 use Capell\Search\Support\SearchableSourceRegistry;
 use Capell\Search\Tests\Fixtures\ProviderSearchUrlContributor;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Capell\Tests\Support\InstalledRuntimeParity;
 use Capell\Tests\Support\InstalledRuntimeState;
 use Capell\Tests\Support\InstalledRuntimeTestCase;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Translation\Translator;
 use Symfony\Component\Process\Process;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 function searchProviderSources(): void
 {

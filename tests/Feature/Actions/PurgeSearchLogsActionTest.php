@@ -6,8 +6,11 @@ use Capell\Search\Actions\PurgeSearchLogsAction;
 use Capell\Search\Models\SearchLog;
 use Capell\Search\Settings\SearchSettings;
 use Capell\Search\Tests\Support\SearchLogsTable;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 beforeEach(function (): void {
     app()->forgetInstance(SearchSettings::class);

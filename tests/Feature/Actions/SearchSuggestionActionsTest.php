@@ -7,7 +7,10 @@ use Capell\Search\Actions\ResolveCorrectedSearchQueryAction;
 use Capell\Search\Actions\ResolvePromotedSearchResultsAction;
 use Capell\Search\Models\SearchLog;
 use Capell\Search\Tests\Support\SearchLogsTable;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Support\Facades\Schema;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 beforeEach(function (): void {
     config()->set('capell-search.logs.table_name', 'search_logs');

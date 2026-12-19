@@ -5,12 +5,12 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "ad36399b797882a3ccd556bd28327a254254df1c",
+                "commit": "f4496ed834caaa730118316f193a9933be650f64",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "8bf7c5bfda23ca8eb8fb76212af8366a3079a38c19e62a6aea1aaa9f9b29ac53",
                     "Providers/ConsoleServiceProvider.php": "4eed3a1c6cfac4206035d6c81d1f53b5f56e489d0ea571e95171888b2b8819c9",
                     "Providers/MigrationMetadataServiceProvider.php": "b2d96ba08fa3cbd69cb6df0125fd0c6b3e8c75cc8752971227b8141bf5c93599",
-                    "Providers/SearchServiceProvider.php": "cc1c1170905cf96281fc6bd984a61742f9ab82a60550982d2580d1d11d3434fc"
+                    "Providers/SearchServiceProvider.php": "97075f380c8217f49dd823e396350a024b0bfaf21728d31e279a4a20d2f0aa39"
                 },
                 "configure": "packages/search/tests/Integration/Providers/Fixtures/log-hash-secret.php"
             },
@@ -497,7 +497,11 @@
                     ],
                     "eloquent.deleted: Capell\\Core\\Models\\Translation": [
                         {
-                            "after": null,
+                            "after": [
+                                "<package:layout-builder>/src/ContentSections/Providers/ContentSectionsServiceProvider.php",
+                                "static Capell\\ContentSections\\Providers\\ContentSectionsServiceProvider(Capell\\Core\\Models\\Translation $translation):void",
+                                []
+                            ],
                             "before": "Capell\\Core\\Listeners\\PageTranslationDeletedListener",
                             "entry": [
                                 "<package>/src/Providers/SearchServiceProvider.php",
@@ -575,7 +579,11 @@
                     ],
                     "eloquent.saved: Capell\\Core\\Models\\Translation": [
                         {
-                            "after": null,
+                            "after": [
+                                "<package:layout-builder>/src/ContentSections/Providers/ContentSectionsServiceProvider.php",
+                                "static Capell\\ContentSections\\Providers\\ContentSectionsServiceProvider(Capell\\Core\\Models\\Translation $translation):void",
+                                []
+                            ],
                             "before": "Capell\\Core\\Listeners\\PageTranslationSavedListener",
                             "entry": [
                                 "<package>/src/Providers/SearchServiceProvider.php",

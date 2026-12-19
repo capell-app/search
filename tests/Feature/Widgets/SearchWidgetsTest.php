@@ -11,12 +11,15 @@ use Capell\Search\Filament\Widgets\ZeroResultSearchesFilamentWidget;
 use Capell\Search\Models\SearchLog;
 use Capell\Search\Tests\Support\SearchLogsTable;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Capell\Tests\Support\ScreenshotManifest;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 uses(CreatesAdminUser::class);
 

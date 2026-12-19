@@ -13,12 +13,15 @@ use Capell\Search\Data\SearchResultData;
 use Capell\Search\Models\SearchLog;
 use Capell\Search\Tests\Support\PublishedSearchTarget;
 use Capell\Search\Tests\Support\SearchLogsTable;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 afterEach(function (): void {
     ApplySearchResultEnhancementsAction::forgetClickCountsCache(10);

@@ -2,7 +2,7 @@
     "name": "capell-app/search",
     "description": "Site search for Capell with type-ahead, synonyms, promoted results and search reports in the admin dashboard.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.4",
         "capell-app/admin": "^1.0.92",

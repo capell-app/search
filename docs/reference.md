@@ -9,7 +9,7 @@ Developer reference for `capell-app/search`. Start with the [README](../README.m
 Search is an **Available** Capell package in the **Capell Search & SEO** product group. It ships as `capell-app/search` and extends these surfaces: admin, frontend, console.
 
 - Status: Available
-- Tier: paid
+- Tier: free
 - Bundle: search-seo
 - Composer package: `capell-app/search`
 - Namespace: `Capell\Search`
@@ -37,6 +37,8 @@ Search is an **Available** Capell package in the **Capell Search & SEO** product
 - `packages/search/database/migrations/2026_11_11_000001_add_search_reference_to_search_logs.php`
 - `packages/search/database/migrations/2026_11_23_000001_add_hash_key_id_to_search_logs.php`
 - `packages/search/database/migrations/2026_11_23_000002_encrypt_plain_text_homepage_search_logs.php`
+- `packages/search/database/migrations/2026_12_12_000001_convert_search_timestamp_columns_to_datetime.php`
+- `packages/search/database/migrations/2026_12_13_000001_widen_encrypted_search_log_columns.php`
 
 ### Settings migrations
 
@@ -218,7 +220,7 @@ Search is an **Available** Capell package in the **Capell Search & SEO** product
 - Required tables: `search_logs`.
 - Models: `SearchLog`.
 - Core record references in migrations: `sites via site_id`, `languages via language_id`.
-- Migration files: `2026_05_10_190868_01_create_search_logs_table.php`, `2026_05_21_000002_add_fulltext_index_to_search_database_table.php`, `2026_07_12_000001_encrypt_search_log_pii.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_search.php`, `2026_11_11_000001_add_search_reference_to_search_logs.php`, `2026_11_23_000001_add_hash_key_id_to_search_logs.php`, `2026_11_23_000002_encrypt_plain_text_homepage_search_logs.php`.
+- Migration files: `2026_05_10_190868_01_create_search_logs_table.php`, `2026_05_21_000002_add_fulltext_index_to_search_database_table.php`, `2026_07_12_000001_encrypt_search_log_pii.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_search.php`, `2026_11_11_000001_add_search_reference_to_search_logs.php`, `2026_11_23_000001_add_hash_key_id_to_search_logs.php`, `2026_11_23_000002_encrypt_plain_text_homepage_search_logs.php`, `2026_12_12_000001_convert_search_timestamp_columns_to_datetime.php`, `2026_12_13_000001_widen_encrypted_search_log_columns.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare null-on-delete relationships; retention is scheduled through `search:purge` (monthly; registered by the package provider).
 

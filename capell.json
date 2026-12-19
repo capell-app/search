@@ -10,7 +10,7 @@
     "description": "Adds a header search button, matching pages as visitors type and a results page you can steer with synonyms, typo fixes and promoted results.",
     "product": {
         "group": "Capell Search & SEO",
-        "tier": "premium",
+        "tier": "free",
         "bundle": "search-seo"
     },
     "namespace": "Capell\\Search",
@@ -139,7 +139,9 @@
                 "2026_09_29_120000_remove_implicit_timestamp_updates_from_search",
                 "2026_11_11_000001_add_search_reference_to_search_logs",
                 "2026_11_23_000001_add_hash_key_id_to_search_logs",
-                "2026_11_23_000002_encrypt_plain_text_homepage_search_logs"
+                "2026_11_23_000002_encrypt_plain_text_homepage_search_logs",
+                "2026_12_12_000001_convert_search_timestamp_columns_to_datetime",
+                "2026_12_13_000001_widen_encrypted_search_log_columns"
             ]
         }
     ],
@@ -296,10 +298,10 @@
         }
     ],
     "commercial": {
-        "proposedLicense": "paid",
+        "proposedLicense": "free",
         "requestedCertification": "first-party",
-        "supportPolicy": "priority",
-        "privateDocsRequested": true
+        "supportPolicy": "capell-first-party",
+        "privateDocsRequested": false
     },
     "marketplace": {
         "summary": "Visitors land on the page they wanted, and you learn what they searched for and didn't find.",

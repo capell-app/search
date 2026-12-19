@@ -8,9 +8,12 @@ use Capell\Search\Actions\ResolveExpandedSearchQueriesAction;
 use Capell\Search\Actions\ResolvePromotedSearchResultsAction;
 use Capell\Search\Enums\SearchDriver;
 use Capell\Search\Settings\SearchSettings;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 beforeEach(function (): void {
     seedSearchSetting('enabled', true);
@@ -97,7 +100,9 @@ test('replaces duplicate promoted results for the same zero-result query and url
 
 test('zero-result curation reports persistence failures to the caller', function (bool $synonym): void {
     // Simulate unavailable persistence at the database boundary, leaving the Action real.
-    DB::statement('CREATE TRIGGER reject_curation BEFORE UPDATE ON settings BEGIN SELECT RAISE(ABORT, \'curation storage unavailable\'); END');
+    DB::statement(DB::connection()->getDriverName() === 'sqlite'
+        ? 'CREATE TRIGGER reject_curation BEFORE UPDATE ON settings BEGIN SELECT RAISE(ABORT, \'curation storage unavailable\'); END'
+        : 'CREATE TRIGGER reject_curation BEFORE UPDATE ON settings FOR EACH ROW SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \'curation storage unavailable\'');
     try {
         expect(function () use ($synonym): void {
             if ($synonym) {

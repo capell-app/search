@@ -27,6 +27,7 @@ use Capell\Search\Models\SearchLog;
 use Capell\Search\Providers\SearchServiceProvider;
 use Capell\Search\Support\SearchableSourceRegistry;
 use Capell\Search\Tests\Support\SearchLogsTable;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -41,6 +42,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\Process;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 beforeEach(function (): void {
     app()->register(SearchServiceProvider::class);

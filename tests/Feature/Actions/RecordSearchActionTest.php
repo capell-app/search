@@ -10,11 +10,14 @@ use Capell\Search\Data\SearchRequestData;
 use Capell\Search\Data\SearchVisitorIdentityData;
 use Capell\Search\Models\SearchLog;
 use Capell\Search\Tests\Support\SearchLogsTable;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 beforeEach(function (): void {
     config()->set('app.key', 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');

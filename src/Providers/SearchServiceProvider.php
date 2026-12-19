@@ -88,6 +88,8 @@ final class SearchServiceProvider extends AbstractPackageServiceProvider
                 '2026_11_11_000001_add_search_reference_to_search_logs',
                 '2026_11_23_000001_add_hash_key_id_to_search_logs',
                 '2026_11_23_000002_encrypt_plain_text_homepage_search_logs',
+                '2026_12_12_000001_convert_search_timestamp_columns_to_datetime',
+                '2026_12_13_000001_widen_encrypted_search_log_columns',
             ]);
         }
 

@@ -6,11 +6,14 @@ use Capell\Search\Actions\ResolveSearchSettingAction;
 use Capell\Search\Drivers\DatabaseSearch;
 use Capell\Search\Drivers\ScoutSearch;
 use Capell\Search\Tests\Fixtures\SearchAdditionalCoverageScoutModel;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 it('resolves search settings from config when no persisted settings exist', function (): void {
     config(['capell-search.logging.enabled' => false]);

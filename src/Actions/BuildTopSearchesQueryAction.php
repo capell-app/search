@@ -48,8 +48,8 @@ final class BuildTopSearchesQueryAction
             ->map(fn (SearchLog $log): SearchTermSummaryData => new SearchTermSummaryData(
                 query: $log->query,
                 normalizedQuery: $log->normalized_query,
-                searches: $log->searches,
-                resultsCount: $log->results_count,
+                searches: (int) $log->searches,
+                resultsCount: (int) $log->results_count,
             ))
             ->values();
     }

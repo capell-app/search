@@ -89,8 +89,8 @@ it('rejects destinations at the real promotion form boundary without losing auth
     try {
         $schema->getState();
         Assert::fail('A destination excluded by the public policy must not save.');
-    } catch (ValidationException $exception) {
-        expect(collect(array_keys($exception->errors()))->contains(static fn (string $key): bool => str_ends_with($key, '.url')))->toBeTrue();
+    } catch (ValidationException $validationException) {
+        expect(collect(array_keys($validationException->errors()))->contains(static fn (string $key): bool => str_ends_with($key, '.url')))->toBeTrue();
         $promotions = $host->data['promoted_results'];
         throw_unless(is_array($promotions), LogicException::class);
         /** @var array{title: string, queries: list<string>} $promotion */
@@ -229,7 +229,7 @@ it('adds translated helper text to operational and promoted result settings', fu
         ->toBe(__('capell-search::settings.promoted_results_helper'));
 
     expect($helperTranslations['results_per_page'])
-        ->toContain('public search results route', 'organic results', 'page one')
+        ->toContain('public search results', 'organic results', 'page one')
         ->and($helperTranslations['minimum_query_length'])
         ->toContain('characters', 'normalisation', 'no results')
         ->and($helperTranslations['log_retention_days'])
@@ -237,7 +237,7 @@ it('adds translated helper text to operational and promoted result settings', fu
         ->and($helperTranslations['queries'])
         ->toContain('normalised query', 'exactly')
         ->and($helperTranslations['score'])
-        ->toContain('does not alter organic result ranking')
+        ->toContain('does not change organic ranking')
         ->and(__('capell-search::settings.promoted_results_helper'))
         ->toContain('page one', 'above organic results')
         ->toContain('without changing ranking');

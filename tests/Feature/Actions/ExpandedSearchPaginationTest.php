@@ -12,9 +12,12 @@ use Capell\Search\Support\ExpandedSearchPaginator;
 use Capell\Search\Tests\Fixtures\BoundedSearch;
 use Capell\Search\Tests\Fixtures\RecordingSearch;
 use Capell\Search\Tests\Fixtures\SearchAdditionalCoverageScoutModel;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 test('expanded pagination keeps unique results and bounded scoped calls across drivers', function (string $driver): void {
     config()->set('capell-search.synonyms', ['cms' => ['platform']]);

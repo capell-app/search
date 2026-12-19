@@ -6,9 +6,12 @@ use Capell\Core\Data\Database\SqlFragment;
 use Capell\Search\Data\DatabaseSearchExpression;
 use Capell\Search\Drivers\DatabaseSearch;
 use Capell\Search\Support\DatabaseFullText;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+
+uses(UsesIsolatedMigrationDatabase::class);
 
 const SEARCH_COMPATIBILITY_TABLE = 'capell_search_compatibility_test';
 const SEARCH_COMPATIBILITY_INDEX = 'capell_search_database_fulltext';

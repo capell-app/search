@@ -75,7 +75,7 @@ final readonly class RunSearchAction
         // whole or counted: page through every expanded query with one bounded,
         // cursor-continued read instead, so a page that stopped at the read
         // bound still links on.
-        if ($this->search instanceof PubliclyReadableSearch && $this->search->restrictsReads() && $queries !== []) {
+        if ($this->search instanceof PubliclyReadableSearch && $this->search->restrictsReads($data->siteId) && $queries !== []) {
             return ApplySearchResultEnhancementsAction::run(
                 $this->search->searchQueriesFrom(
                     queries: array_values($queries),

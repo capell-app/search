@@ -48,7 +48,7 @@ return [
     'synonym_aliases' => 'Gleichwertige Suchanfragen',
     'synonym_term' => 'Suchanfrage',
     'synonyms' => 'Synonyme',
-    'synonyms_helper' => 'Ordnen Sie einer Suchanfrage eine gleichwertige Suchanfrage zu, die ebenfalls durchsucht werden soll.',
+    'synonyms_helper' => 'Ordnen Sie einer Suchanfrage eine gleichwertige Suchanfrage zu, die ebenfalls durchsucht werden soll. Trennen Sie mehrere gleichwertige Suchanfragen durch Kommas.',
     'title' => 'Sucheinstellungen',
     'typo_correction' => 'Korrektur',
     'typo_corrections' => 'Tippfehlerkorrekturen',

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Facades\CapellCore;
 use Capell\Frontend\Facades\Frontend;
 use Capell\Search\Settings\SearchSettings;
 use Capell\Search\Support\PublicSearchSwitch;
@@ -51,6 +52,16 @@ it('reports the configured results path without slashes', function (): void {
 
 it('uses the value loaded before rendering, so public Blade never queries', function (): void {
     Frontend::setFrontendData('search.enabled', false);
+    app()->forgetScopedInstances();
+    DB::enableQueryLog();
+
+    expect(PublicSearchSwitch::enabled())->toBeFalse()
+        ->and(DB::getQueryLog())->toBe([]);
+});
+
+it('is off without asking the database while Search is on disk but not installed', function (): void {
+    config(['capell-search.enabled' => true]);
+    CapellCore::forcePackageInstalled('capell-app/search', false);
     app()->forgetScopedInstances();
     DB::enableQueryLog();
 

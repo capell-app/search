@@ -24,7 +24,8 @@ final class SearchAgentToolContribution implements DefinesAgentTool
     {
         return new AgentToolDefinitionData(
             name: 'site.search',
-            description: __('capell-search::agent.tools.site_search'),
+            // Core offers the same tool and refuses a second wording of it, in any language.
+            description: __('capell-core::agent.tools.site_search'),
             inputSchema: [
                 'type' => 'object',
                 'properties' => [

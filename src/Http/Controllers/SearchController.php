@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Capell\Search\Http\Controllers;
 
 use Capell\Core\Contracts\Pageable;
+use Capell\Core\Data\Rendering\FrontendRuntimeManifestData;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Layout;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\Theme;
+use Capell\Frontend\Actions\ResolveLayoutFileAction;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Search\Actions\BuildSearchPageViewDataAction;
 use Capell\Search\Actions\RecordSearchResultClickAction;
@@ -39,8 +41,12 @@ final class SearchController
 
         $slot = view('capell-search::layouts.frontend', $viewData);
 
-        return view('capell::app', [
+        /** @var view-string $layoutView */
+        $layoutView = ResolveLayoutFileAction::run($shellData['layout']);
+
+        return view($layoutView, [
             ...$shellData,
+            ...$this->frontendResources(),
             'slot' => new HtmlString($slot->render()),
         ]);
     }
@@ -81,6 +87,20 @@ final class SearchController
         }
 
         return view()->exists($view) ? $view : null;
+    }
+
+    /** @return array{livewireEnabled: bool, resourcePlan: mixed, runtimeManifest: ?FrontendRuntimeManifestData} */
+    private function frontendResources(): array
+    {
+        $frontend = app(FrontendContextReader::class);
+        $runtimeManifest = $frontend->getFrontendData('runtimeManifest');
+        $runtimeManifest = $runtimeManifest instanceof FrontendRuntimeManifestData ? $runtimeManifest : null;
+
+        return [
+            'livewireEnabled' => $runtimeManifest->usesLivewire ?? false,
+            'resourcePlan' => $frontend->getFrontendData('resourcePlan'),
+            'runtimeManifest' => $runtimeManifest,
+        ];
     }
 
     /**

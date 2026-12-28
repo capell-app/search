@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Capell\Search\Providers;
 
 use Capell\Core\Contracts\Agent\AgentPageSearch;
+use Capell\Core\Events\FrontendSurrogateKeysInvalidated;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Language;
+use Capell\Core\Models\Layout;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\PageUrl;
 use Capell\Core\Models\Site;
@@ -49,6 +51,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Override;
 use Spatie\LaravelPackageTools\Package;
@@ -189,7 +192,7 @@ final class SearchServiceProvider extends AbstractPackageServiceProvider
             DB::afterCommit(static fn () => FlushSiteDiscoverySearchRegistryAction::run());
         };
 
-        foreach ([Page::class, PageUrl::class, Translation::class, Site::class, SiteDomain::class, Language::class] as $model) {
+        foreach ([Page::class, PageUrl::class, Translation::class, Layout::class, Site::class, SiteDomain::class, Language::class] as $model) {
             if (! class_exists($model)) {
                 continue;
             }
@@ -197,6 +200,13 @@ final class SearchServiceProvider extends AbstractPackageServiceProvider
             $model::saved($flush);
             $model::deleted($flush);
         }
+
+        // A widget that expires or is switched off hides page text too, and names the layouts it is on.
+        Event::listen(FrontendSurrogateKeysInvalidated::class, static function (FrontendSurrogateKeysInvalidated $event) use ($flush): void {
+            if (array_any($event->surrogateKeys, static fn (string $key): bool => str_starts_with($key, 'layout-'))) {
+                $flush();
+            }
+        });
 
         return $this;
     }

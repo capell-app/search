@@ -58,3 +58,22 @@ it('saves a valid promotion and serves it only for its exact normalised query', 
     $results = ApplySearchResultEnhancementsAction::run(new LengthAwarePaginator($items, 0, 10, 1), 'pricing');
     expect(collect($results->items())->pluck('url')->all())->toBe(['/pricing?plan=team']);
 });
+
+it('saves the settings when a synonym has several stored phrases', function (): void {
+    $settings = resolve(SearchSettings::class);
+    $settings->synonyms = ['cms' => ['content management system', 'site editor'], 'shop' => ['store'], 'help' => 'support'];
+    $settings->save();
+
+    Livewire::test(SearchSettingsPage::class)->call('save')->assertHasNoFormErrors();
+
+    resolve(SearchSettings::class)->refresh();
+    expect(resolve(SearchSettings::class)->synonyms)
+        ->toBe(['cms' => ['content management system', 'site editor'], 'shop' => ['store'], 'help' => 'support']);
+
+    Livewire::test(SearchSettingsPage::class)
+        ->assertSet('data.synonyms.0.value', 'content management system, site editor')
+        ->set('data.synonyms.0.value', 'page builder, , site editor')->call('save')->assertHasNoFormErrors();
+
+    resolve(SearchSettings::class)->refresh();
+    expect(resolve(SearchSettings::class)->synonyms['cms'])->toBe(['page builder', 'site editor']);
+});

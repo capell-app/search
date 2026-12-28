@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Capell\Search\Filament\Pages;
 
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use Capell\Admin\Filament\Concerns\HasCapellPageShield;
 use Capell\Admin\Filament\Pages\AbstractPackageSettingsPage;
 
 final class SearchSettingsPage extends AbstractPackageSettingsPage
 {
-    use HasPageShield;
+    use HasCapellPageShield;
 
     protected static string $settingsGroup = 'search';
 

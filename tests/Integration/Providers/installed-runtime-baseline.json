@@ -5,12 +5,12 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "0de2a94a37104ea6a95791f6410ea9a08c9528bf",
+                "commit": "6fa4342c721aeaf7fb532145c023c91e31a6fec7",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "8bf7c5bfda23ca8eb8fb76212af8366a3079a38c19e62a6aea1aaa9f9b29ac53",
                     "Providers/ConsoleServiceProvider.php": "4eed3a1c6cfac4206035d6c81d1f53b5f56e489d0ea571e95171888b2b8819c9",
                     "Providers/MigrationMetadataServiceProvider.php": "b2d96ba08fa3cbd69cb6df0125fd0c6b3e8c75cc8752971227b8141bf5c93599",
-                    "Providers/SearchServiceProvider.php": "97075f380c8217f49dd823e396350a024b0bfaf21728d31e279a4a20d2f0aa39"
+                    "Providers/SearchServiceProvider.php": "3dc8a20b32c55d8fe984a640409b0d4ce1c556ce234ab8cef714ffbeda6d3cf3"
                 },
                 "configure": "packages/search/tests/Integration/Providers/Fixtures/log-hash-secret.php"
             },
@@ -318,6 +318,17 @@
                     ]
                 ],
                 "listeners": {
+                    "Capell\\Core\\Events\\FrontendSurrogateKeysInvalidated": [
+                        [
+                            "<package>/src/Providers/SearchServiceProvider.php",
+                            "static Capell\\Search\\Providers\\SearchServiceProvider(Capell\\Core\\Events\\FrontendSurrogateKeysInvalidated $event):void source=6ce9415ffab5765f8a2db74be35d2c73",
+                            {
+                                "flush": {
+                                    "object": "Closure"
+                                }
+                            }
+                        ]
+                    ],
                     "Capell\\Frontend\\Events\\FrontendRenderPreparing": [
                         [
                             "<package>/src/Providers/SearchServiceProvider.php",
@@ -326,6 +337,13 @@
                         ]
                     ],
                     "eloquent.deleted: Capell\\Core\\Models\\Language": [
+                        [
+                            "<package>/src/Providers/SearchServiceProvider.php",
+                            "static Capell\\Search\\Providers\\SearchServiceProvider():void source=53b60560e3f433f63eb32720559f9c33",
+                            []
+                        ]
+                    ],
+                    "eloquent.deleted: Capell\\Core\\Models\\Layout": [
                         [
                             "<package>/src/Providers/SearchServiceProvider.php",
                             "static Capell\\Search\\Providers\\SearchServiceProvider():void source=53b60560e3f433f63eb32720559f9c33",
@@ -368,6 +386,13 @@
                         ]
                     ],
                     "eloquent.saved: Capell\\Core\\Models\\Language": [
+                        [
+                            "<package>/src/Providers/SearchServiceProvider.php",
+                            "static Capell\\Search\\Providers\\SearchServiceProvider():void source=53b60560e3f433f63eb32720559f9c33",
+                            []
+                        ]
+                    ],
+                    "eloquent.saved: Capell\\Core\\Models\\Layout": [
                         [
                             "<package>/src/Providers/SearchServiceProvider.php",
                             "static Capell\\Search\\Providers\\SearchServiceProvider():void source=53b60560e3f433f63eb32720559f9c33",
@@ -418,6 +443,24 @@
                     ]
                 },
                 "listeners-positions": {
+                    "Capell\\Core\\Events\\FrontendSurrogateKeysInvalidated": [
+                        {
+                            "after": null,
+                            "before": [
+                                "Capell\\Frontend\\Listeners\\PurgeCdnCacheOnPageChangeListener",
+                                "handleSurrogateKeys"
+                            ],
+                            "entry": [
+                                "<package>/src/Providers/SearchServiceProvider.php",
+                                "static Capell\\Search\\Providers\\SearchServiceProvider(Capell\\Core\\Events\\FrontendSurrogateKeysInvalidated $event):void source=6ce9415ffab5765f8a2db74be35d2c73",
+                                {
+                                    "flush": {
+                                        "object": "Closure"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
                     "eloquent.deleted: Capell\\Core\\Models\\Language": [
                         {
                             "after": [
@@ -437,15 +480,28 @@
                             ]
                         }
                     ],
+                    "eloquent.deleted: Capell\\Core\\Models\\Layout": [
+                        {
+                            "after": null,
+                            "before": [
+                                "<package:core>/src/Models/Concerns/HasDefault.php",
+                                "Capell\\Core\\Models\\Layout(Illuminate\\Database\\Eloquent\\Model $model):void",
+                                []
+                            ],
+                            "entry": [
+                                "<package>/src/Providers/SearchServiceProvider.php",
+                                "static Capell\\Search\\Providers\\SearchServiceProvider():void source=53b60560e3f433f63eb32720559f9c33",
+                                []
+                            ]
+                        }
+                    ],
                     "eloquent.deleted: Capell\\Core\\Models\\Page": [
                         {
                             "after": null,
                             "before": [
-                                "<vendor>/spatie/laravel-activitylog/src/Traits/LogsActivity.php",
-                                "Capell\\Core\\Models\\Page(Illuminate\\Database\\Eloquent\\Model $model):",
-                                {
-                                    "eventName": "deleted"
-                                }
+                                "<package:core>/src/Models/Concerns/HasPublishDates.php",
+                                "static Capell\\Core\\Models\\Page(Illuminate\\Database\\Eloquent\\Model $record):void",
+                                []
                             ],
                             "entry": [
                                 "<package>/src/Providers/SearchServiceProvider.php",
@@ -516,6 +572,24 @@
                             "before": [
                                 "<package:core>/src/Models/Concerns/HasDefault.php",
                                 "Capell\\Core\\Models\\Language(Illuminate\\Database\\Eloquent\\Model $model):void",
+                                []
+                            ],
+                            "entry": [
+                                "<package>/src/Providers/SearchServiceProvider.php",
+                                "static Capell\\Search\\Providers\\SearchServiceProvider():void source=53b60560e3f433f63eb32720559f9c33",
+                                []
+                            ]
+                        }
+                    ],
+                    "eloquent.saved: Capell\\Core\\Models\\Layout": [
+                        {
+                            "after": [
+                                "Capell\\LayoutBuilder\\Listeners\\MaintainPublicWidgetSnapshotsListener",
+                                "handleLayoutSaved"
+                            ],
+                            "before": [
+                                "<package:core>/src/Models/Concerns/HasDefault.php",
+                                "Capell\\Core\\Models\\Layout(Illuminate\\Database\\Eloquent\\Model $model):void",
                                 []
                             ],
                             "entry": [
@@ -1014,7 +1088,8 @@
                             "Capell\\Search\\Http\\Middleware\\EnsureSearchEnabled",
                             "Capell\\Search\\Http\\Middleware\\ResolveSearchSite",
                             "throttle:capell-search-requests",
-                            "Capell\\Search\\Http\\Middleware\\MarkSearchPagesNoindex"
+                            "Capell\\Search\\Http\\Middleware\\MarkSearchPagesNoindex",
+                            "Capell\\Search\\Http\\Middleware\\PrepareSearchPageShell"
                         ],
                         "Capell\\Search\\Http\\Controllers\\SearchController",
                         {

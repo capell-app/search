@@ -17,6 +17,15 @@
       region: '[data-site-search-results]',
       idle: '[data-site-search-idle]',
       empty: '[data-site-search-empty]',
+      shortcut: '[data-site-search-shortcut]',
+    }
+    const showMacShortcut = () => {
+      document.querySelectorAll(selectors.shortcut).forEach((hint) => {
+        hint.textContent = '\u2318K'
+      })
+    }
+    if (/mac/i.test(window.navigator?.userAgent ?? '')) {
+      showMacShortcut()
     }
     const groupOrder = [
       'page',

@@ -6,6 +6,7 @@ namespace Capell\Search\Drivers;
 
 use Capell\DiscoveryFoundation\Actions\BuildPublicUrlRegistryAction;
 use Capell\DiscoveryFoundation\Data\PublicUrlRegistryEntryData;
+use Capell\DiscoveryFoundation\Enums\PublicUrlContentType;
 use Capell\DiscoveryFoundation\Enums\PublicUrlIndexability;
 use Capell\Search\Actions\FlushSiteDiscoverySearchRegistryAction;
 use Capell\Search\Contracts\Search;
@@ -19,6 +20,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Str;
 
+/**
+ * @phpstan-type CachedEntry array{canonicalUrl: string, sourcePackage: string, siteKey: int|string, languageKey: int|string, siteId: int|null, languageId: int|null, languageCode: string|null, contentType: string, title: string|null, bodyText: string|null}
+ */
 final readonly class SiteDiscoverySearch implements Search
 {
     /**
@@ -100,16 +104,58 @@ final readonly class SiteDiscoverySearch implements Search
 
         // One entry per site and language, under a version that any content change moves on.
         $key = implode(':', [
-            'capell-search:site-discovery-registry',
+            'capell-search:site-discovery-registry-entries',
             'v' . FlushSiteDiscoverySearchRegistryAction::version(),
             $siteId ?? 'all',
             $languageId ?? 'all',
         ]);
 
-        /** @var Collection<int, PublicUrlRegistryEntryData> $entries */
-        $entries = Cache::remember($key, $ttl, fn (): Collection => $this->buildRegistry($siteId, $languageId));
+        // Plain arrays, not the entries themselves: Laravel's default cache setting cannot read an object back.
+        /** @var list<CachedEntry> $entries */
+        $entries = Cache::remember($key, $ttl, fn (): array => array_values(array_map(
+            $this->entryToCache(...),
+            $this->buildRegistry($siteId, $languageId)->all(),
+        )));
 
-        return $entries;
+        return new Collection(array_map($this->entryFromCache(...), $entries));
+    }
+
+    /**
+     * What a search reads. {@see self::buildRegistry()} has already left out every entry search engines may not list.
+     *
+     * @return CachedEntry
+     */
+    private function entryToCache(PublicUrlRegistryEntryData $entry): array
+    {
+        return [
+            'canonicalUrl' => $entry->canonicalUrl,
+            'sourcePackage' => $entry->sourcePackage,
+            'siteKey' => $entry->siteKey,
+            'languageKey' => $entry->languageKey,
+            'siteId' => $entry->siteId,
+            'languageId' => $entry->languageId,
+            'languageCode' => $entry->languageCode,
+            'contentType' => $entry->contentType->value,
+            'title' => $entry->title,
+            'bodyText' => $entry->bodyText,
+        ];
+    }
+
+    /** @param  CachedEntry  $entry */
+    private function entryFromCache(array $entry): PublicUrlRegistryEntryData
+    {
+        return new PublicUrlRegistryEntryData(
+            canonicalUrl: $entry['canonicalUrl'],
+            sourcePackage: $entry['sourcePackage'],
+            siteKey: $entry['siteKey'],
+            languageKey: $entry['languageKey'],
+            siteId: $entry['siteId'],
+            languageId: $entry['languageId'],
+            languageCode: $entry['languageCode'],
+            contentType: PublicUrlContentType::from($entry['contentType']),
+            title: $entry['title'],
+            bodyText: $entry['bodyText'],
+        );
     }
 
     /**

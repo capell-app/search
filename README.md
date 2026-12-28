@@ -12,7 +12,7 @@ Administrators get the top, trending and zero-result searches on the admin dashb
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/search).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.92`, `capell-app/core ^1.0.92`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.100`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
 - **Install:** `composer require capell-app/search`.
 
 ## Quick Start
@@ -32,7 +32,7 @@ The searchable-source registry and Search contract keep indexing backends replac
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.92`, `capell-app/core ^1.0.92`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.100`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `search:purge (monthly; package registered)`.
@@ -58,7 +58,7 @@ The searchable-source registry and Search contract keep indexing backends replac
 - Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/discovery-foundation`, `capell-app/frontend`.
 - Admin navigation: declares `admin-page: SearchSettingsPageContribution`; each Filament page or resource controls its own navigation visibility.
 - Admin/editor extensions: `dashboard-widget: TopSearchesWidgetContribution`, `dashboard-widget: TrendingSearchesWidgetContribution`, `dashboard-widget: ZeroResultSearchesWidgetContribution`, `overview-stat: SearchOverviewStatsContribution`.
-- Permissions: Shield-generated page permissions for `Capell\Search\Filament\Pages\SearchSettingsPage` (names and grants depend on host Shield configuration).
+- Permissions: no package permission declarations or Shield gates detected; host access rules still apply.
 - Public routes: loads `routes/web.php`; registers `SearchFrontendRouteContribution`.
 - Database changes: package migrations are declared.
 - Config: `config/capell-search.php`.

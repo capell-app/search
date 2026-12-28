@@ -460,7 +460,7 @@ test('controller uses configured page view when it exists', function (): void {
     expect($view->name())->toBe('capell-search::components.form')
         ->and($view->getData()['query'])->toBe('Capell')
         ->and($html)->toContain('Search this site')
-        ->and($html)->toContain('placeholder="Search pages, extensions, resources, and media"')
+        ->and($html)->toContain('placeholder="Search this site"')
         ->and($html)->toContain('placeholder:text-outline-variant')
         ->and($html)->toContain('text-primary-on');
 });

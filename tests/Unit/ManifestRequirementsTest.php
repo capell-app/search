@@ -190,7 +190,7 @@ it('declares implemented search gap features contributions and actions', functio
         ->and(class_implements(SearchAgentToolContribution::class))->toContain(DefinesAgentTool::class)
         ->and(SearchAgentToolContribution::agentToolDefinition()->toPublicArray())->toBe([
             'name' => 'site.search',
-            'description' => __('capell-search::agent.tools.site_search'),
+            'description' => __('capell-core::agent.tools.site_search'),
             'inputSchema' => [
                 'type' => 'object',
                 'properties' => ['q' => ['type' => 'string', 'maxLength' => 200]],

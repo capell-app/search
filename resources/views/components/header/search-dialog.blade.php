@@ -9,7 +9,7 @@
 
 <div
     id="{{ $dialogId }}"
-    class="fixed inset-0 z-[90] hidden min-h-dvh items-center justify-center bg-black/70 px-4 py-10 backdrop-blur-sm"
+    class="fixed inset-0 z-[90] hidden min-h-dvh items-center justify-center bg-black/70 px-4 py-10"
     data-site-search-dialog
     data-site-search-autocomplete-url="{{ route('capell-frontend.search.autocomplete', absolute: false) }}"
     data-site-search-click-url="{{ route('capell-frontend.search.click', absolute: false) }}"

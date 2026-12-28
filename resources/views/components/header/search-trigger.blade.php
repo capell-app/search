@@ -24,8 +24,10 @@
         <kbd
             class="border-outline/70 text-on-surface-variant ms-1 hidden rounded border px-1.5 py-0.5 text-[11px] leading-none font-medium sm:inline-block"
             aria-hidden="true"
+            data-site-search-shortcut
         >
-            {{ str_contains(strtolower(request()->userAgent() ?? ''), 'mac') ? '⌘K' : 'Ctrl K' }}
+            {{-- The page is stored for everyone: search-modal.js puts in the Mac key. --}}
+            Ctrl K
         </kbd>
     @endif
 </button>

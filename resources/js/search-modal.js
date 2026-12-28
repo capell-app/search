@@ -16,6 +16,18 @@
         region: '[data-site-search-results]',
         idle: '[data-site-search-idle]',
         empty: '[data-site-search-empty]',
+        shortcut: '[data-site-search-shortcut]',
+    }
+
+    const showMacShortcut = () => {
+        document.querySelectorAll(selectors.shortcut).forEach((hint) => {
+            hint.textContent = '⌘K'
+        })
+    }
+
+    // The script is deferred, so the header is already in the page.
+    if (/mac/i.test(window.navigator?.userAgent ?? '')) {
+        showMacShortcut()
     }
 
     // Order result groups consistently and map each result type to a

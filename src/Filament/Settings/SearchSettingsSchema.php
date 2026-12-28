@@ -10,7 +10,9 @@ use Capell\Search\Actions\ResolvePromotedSearchDestinationAction;
 use Capell\Search\Data\SearchableSourceData;
 use Capell\Search\Enums\SearchDriver;
 use Capell\Search\Rules\PublicSearchDestination;
+use Capell\Search\Settings\SearchSettings;
 use Capell\Search\Support\SearchableSourceRegistry;
+use Capell\Search\Support\SynonymText;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -73,6 +75,8 @@ final class SearchSettingsSchema implements HasSchema
                         ->helperText(__('capell-search::settings.synonyms_helper'))
                         ->keyLabel(__('capell-search::settings.synonym_term'))
                         ->valueLabel(__('capell-search::settings.synonym_aliases'))
+                        ->formatStateUsing(static fn (KeyValue $component): array => SynonymText::forField($component->getRawState()))
+                        ->dehydrateStateUsing(static fn (mixed $state): array => SynonymText::forStorage($state, resolve(SearchSettings::class)->synonyms))
                         ->columnSpanFull(),
                     KeyValue::make('typo_corrections')
                         ->label(__('capell-search::settings.typo_corrections'))

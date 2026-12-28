@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Capell\Search\Http\Controllers\SearchController;
 use Capell\Search\Http\Middleware\EnsureSearchEnabled;
 use Capell\Search\Http\Middleware\MarkSearchPagesNoindex;
+use Capell\Search\Http\Middleware\PrepareSearchPageShell;
 use Capell\Search\Http\Middleware\ResolveSearchSite;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -21,7 +22,7 @@ Route::name('capell-frontend.')
         $clickRateLimiter = config('capell-search.click_tracking.rate_limiter', 'capell-search-clicks');
 
         Route::get(is_string($searchRoutePath) ? $searchRoutePath : 'search', SearchController::class)
-            ->middleware(['throttle:' . (is_string($searchRateLimiter) ? $searchRateLimiter : 'capell-search-requests'), MarkSearchPagesNoindex::class])
+            ->middleware(['throttle:' . (is_string($searchRateLimiter) ? $searchRateLimiter : 'capell-search-requests'), MarkSearchPagesNoindex::class, PrepareSearchPageShell::class])
             ->name('search');
 
         Route::get(is_string($autocompleteRoutePath) ? $autocompleteRoutePath : 'search/autocomplete', [SearchController::class, 'autocomplete'])

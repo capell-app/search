@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Search\Support;
 
 use Capell\Core\Data\PublicRead\PublicPageReadCandidateData;
+use Capell\Core\Support\PublicRead\PublicListingRegistry;
 use Capell\Core\Support\PublicRead\PublicPageReadEligibilityRegistry;
 use Capell\Core\Support\PublicRead\PublicReadCursor;
 use Capell\Core\Support\PublicRead\PublicReadScanner;
@@ -21,16 +22,17 @@ use Override;
  * Applies public-read eligibility to whichever search driver is bound.
  *
  * Indexes do not know which pages an anonymous visitor may read, so while a
- * package restricts public reads the driver is scanned in batches, filtered,
- * and paginated here: a restricted page leaves no gap, count or page link
- * behind it. Only as many matches are read as the requested page needs, and
- * never more than PublicReadScanner::MAX_SCANNED per request, nor past
+ * package restricts public reads, or a record of the site stays out of lists,
+ * the driver is scanned in batches, filtered and paginated here: a restricted
+ * page leaves no gap, count or page link behind it. Only as many matches are
+ * read as the requested page needs, and never more than
+ * PublicReadScanner::MAX_SCANNED per request, nor past
  * PublicReadScanner::MAX_POSITION in the driver; a next link carries a sealed
  * cursor that continues the read. No exact total exists, so the results offer
  * only next and previous links. All a visitor learns about results they may
- * not read is that more may follow. The driver's own "more pages"
- * signal decides when it is exhausted, since drivers may return short pages
- * (dropped duplicates or records that no longer exist).
+ * not read is that more may follow. The driver's own "more pages" signal
+ * decides when it is exhausted, since drivers may return short pages (dropped
+ * duplicates or records that no longer exist).
  */
 final readonly class PubliclyReadableSearch implements Search
 {
@@ -78,7 +80,7 @@ final readonly class PubliclyReadableSearch implements Search
         ?SearchFilterData $filters = null,
         ?string $cursor = null,
     ): LengthAwarePaginator {
-        if (! $this->eligibility->hasContributors()) {
+        if (! $this->restrictsReads($siteId)) {
             return $this->search->search($query, $perPage, $page, $siteId, $languageId, $filters);
         }
 
@@ -87,12 +89,12 @@ final readonly class PubliclyReadableSearch implements Search
 
     /**
      * Whether results are filtered and bounded here (some package restricts
-     * public reads), so callers must page through this decorator's cursor
-     * instead of reading totals.
+     * public reads, or a record of the site stays out of lists), so callers
+     * must page through this decorator's cursor instead of reading totals.
      */
-    public function restrictsReads(): bool
+    public function restrictsReads(?int $siteId = null): bool
     {
-        return $this->eligibility->hasContributors();
+        return $this->eligibility->hasContributors() || resolve(PublicListingRegistry::class)->anyStayOutOfLists($siteId);
     }
 
     /**

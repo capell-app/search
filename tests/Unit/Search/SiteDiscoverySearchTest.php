@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Capell\Core\Models\Language;
+use Capell\Core\Models\Page;
 use Capell\Core\Models\PageUrl;
+use Capell\Core\Models\Site;
 use Capell\Core\Models\Translation;
 use Capell\DiscoveryFoundation\Data\PublicUrlRegistryEntryData;
 use Capell\DiscoveryFoundation\Enums\PublicUrlContentType;
@@ -11,11 +13,14 @@ use Capell\DiscoveryFoundation\Enums\PublicUrlIndexability;
 use Capell\Search\Actions\FlushSiteDiscoverySearchRegistryAction;
 use Capell\Search\Data\SearchResultData;
 use Capell\Search\Drivers\SiteDiscoverySearch;
+use Capell\Tests\Support\LaravelDefaultCache;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 test('site discovery search returns indexable public registry URLs', function (): void {
     $search = new SiteDiscoverySearch(new Collection([
@@ -172,9 +177,9 @@ test('site discovery search does not match internal route names or source packag
 
 test('site discovery search reuses the cached registry within the ttl', function (): void {
     config()->set('capell-search.site_discovery.registry_cache_seconds', 60);
-    Cache::put($key = 'capell-search:site-discovery-registry:v' . FlushSiteDiscoverySearchRegistryAction::version() . ':1:1', new Collection([
-        new PublicUrlRegistryEntryData(canonicalUrl: 'https://example.com/cached-page', sourcePackage: 'x', siteKey: 1, languageKey: 1, siteId: 1, languageId: 1, title: 'Cached page'),
-    ]), 60);
+    Cache::put($key = 'capell-search:site-discovery-registry-entries:v' . FlushSiteDiscoverySearchRegistryAction::version() . ':1:1', [
+        (new PublicUrlRegistryEntryData(canonicalUrl: 'https://example.com/cached-page', sourcePackage: 'x', siteKey: 1, languageKey: 1, siteId: 1, languageId: 1, title: 'Cached page'))->toArray(),
+    ], 60);
 
     expect((new SiteDiscoverySearch)->search('cached', siteId: 1, languageId: 1)->total())->toBe(1);
 
@@ -204,10 +209,10 @@ test('site discovery search matches page body text and shows a real excerpt', fu
 
 test('flushing the registry cache drops a page unpublished inside the ttl', function (): void {
     config()->set('capell-search.site_discovery.registry_cache_seconds', 600);
-    $key = fn (): string => 'capell-search:site-discovery-registry:v' . FlushSiteDiscoverySearchRegistryAction::version() . ':1:1';
-    Cache::put($key(), new Collection([
-        new PublicUrlRegistryEntryData(canonicalUrl: 'https://example.com/stale-page', sourcePackage: 'x', siteKey: 1, languageKey: 1, siteId: 1, languageId: 1, title: 'Stale page'),
-    ]), 600);
+    $key = fn (): string => 'capell-search:site-discovery-registry-entries:v' . FlushSiteDiscoverySearchRegistryAction::version() . ':1:1';
+    Cache::put($key(), [
+        (new PublicUrlRegistryEntryData(canonicalUrl: 'https://example.com/stale-page', sourcePackage: 'x', siteKey: 1, languageKey: 1, siteId: 1, languageId: 1, title: 'Stale page'))->toArray(),
+    ], 600);
 
     $search = new SiteDiscoverySearch;
     expect($search->search('stale', siteId: 1, languageId: 1)->total())->toBe(1);
@@ -262,3 +267,24 @@ function useSearchRegistryNumericStringCache(): void
     config()->set('cache.stores.search-numeric-strings', ['driver' => 'search-numeric-strings']);
     config()->set('cache.default', 'search-numeric-strings');
 }
+
+test('another process repeats a site search from a file cache that keeps no objects', function (): void {
+    config()->set('capell-search.site_discovery.registry_cache_seconds', 60);
+    $directory = sys_get_temp_dir() . '/capell-search-' . Str::random(12);
+    LaravelDefaultCache::useFiles($directory);
+
+    try {
+        $language = Language::factory()->create();
+        $site = Site::factory()->language($language)->withTranslations($language)->create();
+        Page::factory()->site($site)->published()->withTranslations($language, ['title' => 'Pruning roses'])->create();
+        $search = static fn (): array => (new SiteDiscoverySearch)->search('pruning', siteId: $site->id, languageId: $language->id)->items();
+
+        $first = $search();
+        LaravelDefaultCache::startAnotherProcess();
+
+        expect($first)->toHaveCount(1)
+            ->and($search())->toEqual($first);
+    } finally {
+        File::deleteDirectory($directory);
+    }
+});

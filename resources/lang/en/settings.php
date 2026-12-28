@@ -48,7 +48,7 @@ return [
     'synonym_aliases' => 'Equivalent queries',
     'synonym_term' => 'Query',
     'synonyms' => 'Synonyms',
-    'synonyms_helper' => 'Map a query to an equivalent query that should also be searched.',
+    'synonyms_helper' => 'Map a query to an equivalent query that should also be searched. Separate several equivalent queries with commas.',
     'title' => 'Search settings',
     'typo_correction' => 'Correction',
     'typo_corrections' => 'Typo corrections',

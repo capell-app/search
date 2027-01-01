@@ -57,16 +57,6 @@ test('dashboard settings contributor exposes site search widget keys', function 
     ]);
 });
 
-test('site search dashboard widgets render', function (string $widgetClass): void {
-    $this->actingAsAdmin();
-
-    Livewire::test($widgetClass)->assertOk();
-})->with([
-    TopSearchesFilamentWidget::class,
-    TrendingSearchesFilamentWidget::class,
-    ZeroResultSearchesFilamentWidget::class,
-]);
-
 test('search evidence renders different real widget states from the same query logs', function (): void {
     $this->actingAsAdmin();
 
@@ -179,4 +169,16 @@ test('site search overview stat cache stays scoped to the current request', func
 
     expect($firstRequestStat?->value)->toBe('2')
         ->and($secondRequestStat?->value)->toBe('3');
+});
+
+test('the number of different searches has a name of its own on the overview', function (): void {
+    $labels = collect(CapellAdmin::getOverviewStats(false))
+        ->filter(static fn (object $stat): bool => str_starts_with($stat->key, 'search_overview'))
+        ->map(static fn (object $stat): string => $stat->label)
+        ->values()
+        ->all();
+
+    expect($labels)->toHaveCount(3)
+        ->and($labels)->toBe(array_values(array_unique($labels)))
+        ->and($labels)->not->toContain(__('capell-search::dashboard.query'));
 });

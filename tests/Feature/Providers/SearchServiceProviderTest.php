@@ -203,7 +203,7 @@ function searchProviderDriver(): Search
 }
 
 test('search uses Scout automatically when a Scout engine is configured and no search driver is set', function (): void {
-    config()->set('capell-search.driver', null);
+    config()->set('capell-search.driver');
     config()->set('scout.driver', 'typesense');
 
     expect(searchProviderDriver())->toBeInstanceOf(ScoutSearch::class);
@@ -219,8 +219,22 @@ test('an explicit search driver wins over the automatic Scout choice', function 
     }
 });
 
+test('a configured search driver works on an installed site, whose settings hold the default', function (): void {
+    DB::table('settings')->updateOrInsert(
+        ['group' => SearchSettings::group(), 'name' => 'driver'],
+        ['payload' => json_encode(SearchDriver::SiteDiscovery->value, JSON_THROW_ON_ERROR), 'locked' => false],
+    );
+    app()->forgetInstance(SearchSettings::class);
+
+    foreach (['database' => DatabaseSearch::class, 'scout' => ScoutSearch::class] as $driver => $class) {
+        config()->set('capell-search.driver', $driver);
+
+        expect(searchProviderDriver())->toBeInstanceOf($class);
+    }
+});
+
 test('search stays off Scout when the Scout engine is local or unset', function (): void {
-    config()->set('capell-search.driver', null);
+    config()->set('capell-search.driver');
 
     foreach ([null, 'collection', 'null', 'database'] as $engine) {
         config()->set('scout.driver', $engine);
@@ -230,7 +244,7 @@ test('search stays off Scout when the Scout engine is local or unset', function 
 });
 
 test('the settings migration default does not block automatic Scout, but a saved driver does', function (): void {
-    config()->set('capell-search.driver', null);
+    config()->set('capell-search.driver');
     config()->set('scout.driver', 'typesense');
 
     $save = function (string $driver): void {

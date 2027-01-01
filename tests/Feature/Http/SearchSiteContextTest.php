@@ -83,8 +83,8 @@ it('refuses autocomplete when the resolved site has an active access policy', fu
     $this->getJson('https://search.example/search/autocomplete?q=Capell')->assertNotFound();
 })->with([true, false]);
 
-it('records a signed click only on its resolved public site', function (): void {
-    $domain = SiteDomain::factory()->createOne(['domain' => 'search.example', 'scheme' => 'https', 'path' => null]);
+it('records a signed click only on its resolved public site', function (string $path): void {
+    $domain = SiteDomain::factory()->createOne(['domain' => 'search.example', 'scheme' => 'https', 'path' => $path === '' ? null : $path]);
     SiteDomain::factory()->createOne(['domain' => 'other.example', 'scheme' => 'https', 'path' => null]);
     $data = new SearchRequestData(query: 'Capell', siteId: $domain->site_id, languageId: $domain->language_id);
     $log = SearchLog::query()->create([
@@ -101,9 +101,13 @@ it('records a signed click only on its resolved public site', function (): void 
     $this->post('https://other.example/search/click', $payload)->assertNoContent();
     expect($log->refresh()->clicked_result_url)->toBeNull();
 
-    $this->post('https://search.example/search/click', $payload)->assertNoContent();
+    // A path without a site is refused, and does not fall back to the site at the root.
+    $this->post('https://search.example/search/click?site_path=/nowhere', $payload)->assertNotFound();
+    expect($log->refresh()->clicked_result_url)->toBeNull();
+
+    $this->post('https://search.example/search/click' . ($path === '' ? '' : '?site_path=' . $path), $payload)->assertNoContent();
     expect($log->refresh()->clicked_result_url)->toBe('/scoped-result');
-});
+})->with(['at the root' => '', 'below a path' => '/shop']);
 
 it('refuses autocomplete for a disabled site with an enabled domain', function (): void {
     $domain = SiteDomain::factory()->createOne(['domain' => 'search.example', 'scheme' => 'https', 'path' => null]);

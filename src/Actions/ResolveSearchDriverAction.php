@@ -26,8 +26,15 @@ final class ResolveSearchDriverAction
 
     public function handle(): string
     {
-        if (config('capell-search.driver') !== null || $this->hasSavedDriverChoice()) {
-            return $this->explicitDriver();
+        $configuredDriver = config('capell-search.driver');
+
+        if ($configuredDriver !== null || $this->hasSavedDriverChoice()) {
+            $driver = $this->explicitDriver();
+
+            // Every installed site holds the seeded default, so it must not hide the driver a developer configured.
+            return $driver === SearchDriver::SiteDiscovery->value && is_string($configuredDriver) && $configuredDriver !== ''
+                ? $configuredDriver
+                : $driver;
         }
 
         if ($this->usesExternalScoutEngine()) {

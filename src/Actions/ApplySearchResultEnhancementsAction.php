@@ -361,7 +361,7 @@ final class ApplySearchResultEnhancementsAction
         }
 
         $recencyDays = max(1, (int) config('capell-search.ranking.recency_days', 90));
-        $ageDays = max(0, now()->diffInDays($result->updatedAt));
+        $ageDays = max(0, $result->updatedAt->diffInDays(now()));
 
         if ($ageDays >= $recencyDays) {
             return $result;

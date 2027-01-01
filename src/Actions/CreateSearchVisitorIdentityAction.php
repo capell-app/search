@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
+/**
+ * @deprecated Search logs hold no trace of who searched. RecordSearchAction ignores what this returns.
+ */
 final class CreateSearchVisitorIdentityAction
 {
     use AsFake;

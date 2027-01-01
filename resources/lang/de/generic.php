@@ -32,4 +32,8 @@ return [
     'view_all_results' => 'Alle Ergebnisse anzeigen',
     'upgrade_encrypt_search_log_pii' => 'Suchverlauf verschlüsseln, der vor der verschlüsselten Speicherung aufgezeichnet wurde',
     'upgrade_rehash_search_logs' => 'Hashes im Suchverlauf mit dem Hash-Geheimnis der Suchprotokolle neu berechnen',
+    'upgrade_search_log_secret' => 'Suchanfragen für das Dashboard aufzeichnen',
+    'search_log_secret_created' => 'Die Suche zeichnet jetzt die gesuchten Wörter und die Zahl der Ergebnisse auf, nie, wer gesucht hat. Das Dashboard zeigt sie. Um das zu beenden, schalten Sie in den Sucheinstellungen „Suchanfragen aufzeichnen“ aus.',
+    'search_log_secret_missing' => 'Suchanfragen werden nicht aufgezeichnet, weil die Umgebungsdatei nicht geschrieben werden konnte. Setzen Sie dort :key auf einen langen, zufälligen Wert.',
+    'search_log_secret_config_cached' => 'Die Konfiguration ist zwischengespeichert. Führen Sie „php artisan config:cache“ erneut aus, sonst wird keine Suche aufgezeichnet.',
 ];

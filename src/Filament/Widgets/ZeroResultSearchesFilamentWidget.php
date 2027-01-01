@@ -45,14 +45,11 @@ final class ZeroResultSearchesFilamentWidget extends BaseWidget implements Capel
                 TextColumn::make('searches')
                     ->label(__('capell-search::dashboard.searches'))
                     ->numeric(),
-                TextColumn::make('resultsCount')
-                    ->label(__('capell-search::dashboard.results'))
-                    ->numeric(),
             ]);
     }
 
     /**
-     * @return Collection<int, array{id: string, query: string, searches: int, resultsCount: int}>
+     * @return Collection<int, array{id: string, query: string, searches: int}>
      */
     private function getRecords(): Collection
     {
@@ -61,7 +58,6 @@ final class ZeroResultSearchesFilamentWidget extends BaseWidget implements Capel
                 'id' => 'zero-result-search-' . $index,
                 'query' => $summary->query,
                 'searches' => $summary->searches,
-                'resultsCount' => $summary->resultsCount,
             ]);
     }
 }

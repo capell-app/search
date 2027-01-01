@@ -11,8 +11,8 @@
     id="{{ $dialogId }}"
     class="fixed inset-0 z-[90] hidden min-h-dvh items-center justify-center bg-black/70 px-4 py-10"
     data-site-search-dialog
-    data-site-search-autocomplete-url="{{ route('capell-frontend.search.autocomplete', absolute: false) }}"
-    data-site-search-click-url="{{ route('capell-frontend.search.click', absolute: false) }}"
+    data-site-search-autocomplete-url="{{ \Capell\Search\Support\SearchAddress::autocomplete() }}"
+    data-site-search-click-url="{{ \Capell\Search\Support\SearchAddress::click() }}"
     data-site-search-minimum-length="{{ (int) config('capell-search.minimum_query_length', 2) }}"
     data-site-search-debounce-ms="{{ max(0, (int) config('capell-search.autocomplete.debounce_ms', 150)) }}"
     data-site-search-keyboard-shortcuts="{{ (bool) config('capell-search.keyboard_shortcuts.enabled', true) ? 'true' : 'false' }}"
@@ -56,7 +56,7 @@
 
         <form
             method="GET"
-            action="{{ route('capell-frontend.search', absolute: false) }}"
+            action="{{ \Capell\Search\Support\SearchAddress::results() }}"
             role="search"
             class="grid gap-3 pe-16"
             data-site-search-form

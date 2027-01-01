@@ -3,16 +3,11 @@
 declare(strict_types=1);
 
 use Capell\Core\Models\Page;
-use Capell\Search\Contracts\Search;
 use Capell\Search\Data\SearchableSourceData;
 use Capell\Search\Drivers\ScoutSearch;
 use Capell\Search\Support\SearchableSourceRegistry;
 use Capell\Search\Tests\Fixtures\SearchAdditionalCoverageScoutModel;
 use Illuminate\Pagination\LengthAwarePaginator;
-
-test('ScoutSearch implements Search', function (): void {
-    expect(ScoutSearch::class)->toImplement(Search::class);
-});
 
 test('search returns empty paginator for blank query', function (): void {
     $search = new ScoutSearch(Page::class, 'slug');
@@ -66,12 +61,41 @@ test('searches every enabled registered source and merges results', function ():
         ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell');
+    $results = new ScoutSearch($registry)->search('Capell');
 
     expect($results->total())->toBe(1)
         ->and($results->items()[0]->url)->toBe('/capell-search')
         ->and($results->items()[0]->type)->toBe('primary')
         ->and($results->items()[0]->score)->toBe(2.0);
+});
+
+test('a source the search service does not hold leaves the results of the others in place', function (): void {
+    $registry = new SearchableSourceRegistry;
+    $registry->register(new SearchableSourceData(
+        key: 'not-held',
+        label: 'Not held',
+        modelClass: Page::class,
+        type: 'page',
+        enabledByDefault: true,
+    ));
+    $registry->register(new SearchableSourceData(
+        key: 'held',
+        label: 'Held',
+        modelClass: SearchAdditionalCoverageScoutModel::class,
+        type: 'held',
+        enabledByDefault: true,
+    ));
+
+    SearchAdditionalCoverageScoutModel::fakeRecords([
+        [
+            'title' => 'Capell Search',
+            'excerpt' => 'Search package result.',
+            'slug' => 'capell-search',
+            'is_public' => true,
+        ],
+    ]);
+
+    expect(collect(new ScoutSearch($registry)->search('Capell')->items())->pluck('url')->all())->toBe(['/capell-search']);
 });
 
 test('honors engine relevance scores when ranking scout results', function (): void {
@@ -101,7 +125,7 @@ test('honors engine relevance scores when ranking scout results', function (): v
         ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell');
+    $results = new ScoutSearch($registry)->search('Capell');
 
     expect(collect($results->items())->pluck('url')->all())->toBe([
         '/engine-score',
@@ -130,7 +154,7 @@ test('preserves scout engine totals beyond the fetched page window', function ()
         ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell', perPage: 1);
+    $results = new ScoutSearch($registry)->search('Capell', perPage: 1);
 
     expect($results->total())->toBe(37)
         ->and($results->items())->toHaveCount(1);
@@ -155,7 +179,7 @@ test('preserves absolute urls from searchable payloads', function (): void {
         ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell');
+    $results = new ScoutSearch($registry)->search('Capell');
 
     expect($results->items()[0]->url)->toBe('https://capell-app.test/search-result');
 });
@@ -178,11 +202,19 @@ test('site-scoped source filters records to the resolved site', function (): voi
             'site_id' => 2,
             'is_public' => true,
         ],
+        [
+            'title' => 'Capell This Site',
+            'excerpt' => 'Result belonging to the site searched.',
+            'slug' => 'this-site',
+            'site_id' => 1,
+            'is_public' => true,
+        ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell', siteId: 1);
+    $results = new ScoutSearch($registry)->search('Capell', siteId: 1);
 
-    expect($results->total())->toBe(0);
+    expect($results->total())->toBe(1)
+        ->and($results->items()[0]->title)->toBe('Capell This Site');
 });
 
 test('site-agnostic source ignores the resolved site filter', function (): void {
@@ -206,7 +238,7 @@ test('site-agnostic source ignores the resolved site filter', function (): void 
         ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell', siteId: 1);
+    $results = new ScoutSearch($registry)->search('Capell', siteId: 1);
 
     expect($results->total())->toBe(1)
         ->and($results->items()[0]->url)->toBe('/showcase-item');
@@ -252,7 +284,7 @@ test('excludes unpublished and private payloads from public Scout results', func
         ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell');
+    $results = new ScoutSearch($registry)->search('Capell');
 
     expect($results->total())->toBe(1)
         ->and(collect($results->items())->pluck('url')->all())->toBe(['/capell-public-search']);
@@ -282,7 +314,7 @@ test('excludes payloads that declare no recognised visibility flag', function ()
         ],
     ]);
 
-    $results = (new ScoutSearch($registry))->search('Capell');
+    $results = new ScoutSearch($registry)->search('Capell');
 
     expect($results->total())->toBe(1)
         ->and(collect($results->items())->pluck('url')->all())->toBe(['/capell-declared-public-search']);

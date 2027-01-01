@@ -39,10 +39,16 @@ final class SynonymText
             if (array_key_exists($term, $shown) && $shown[$term] === $phrases) {
                 $fields[$term] = $stored[$term];
             } elseif (is_string($phrases) && str_contains($phrases, ',')) {
-                $fields[$term] = array_values(array_filter(array_map(trim(...), explode(',', $phrases)), static fn (string $phrase): bool => $phrase !== ''));
+                $fields[$term] = self::phrases($phrases);
             }
         }
 
         return $fields;
+    }
+
+    /** @return list<string> */
+    public static function phrases(string $text): array
+    {
+        return array_values(array_filter(array_map(trim(...), explode(',', $text)), static fn (string $phrase): bool => $phrase !== ''));
     }
 }

@@ -82,7 +82,6 @@ return [
     ],
     'type_labels' => [],
     'record_search_logs' => true,
-    'hash_visitor_data' => true,
     'site_discovery' => [
         // Seconds the built-in page index registry is reused between searches; 0 disables caching.
         // A page unpublished inside this window can still appear in results until it expires.
@@ -164,9 +163,6 @@ return [
         'hash_secret' => env('CAPELL_SEARCH_LOG_HASH_SECRET'),
     ],
     'honor_privacy_signals' => true,
-    // Keys the rotating visitor hashes; null uses logs.hash_secret.
-    'visitor_hash_secret' => null,
-    'visitor_hash_rotation_days' => 30,
     'dashboard' => [
         'default_days' => 30,
         'trending_candidate_limit' => 250,

@@ -194,7 +194,7 @@ final readonly class SiteDiscoverySearch implements Search
             url: $entry->canonicalUrl,
             excerpt: Str::limit($this->excerpt($entry, $normalizedQuery), $this->excerptLength),
             type: $entry->contentType->value,
-            score: $this->score($searchText, $normalizedQuery),
+            score: $this->score(Str::lower($title), $searchText, $normalizedQuery),
         );
     }
 
@@ -231,7 +231,8 @@ final readonly class SiteDiscoverySearch implements Search
         return Str::lower(implode(' ', array_filter([
             $title,
             $entry->bodyText,
-            $entry->canonicalUrl,
+            // Without the domain: its words are in the address of every page of the site.
+            (string) parse_url($entry->canonicalUrl, PHP_URL_PATH),
             $entry->languageCode,
             $entry->contentType->value,
         ], static fn (?string $value): bool => $value !== null && $value !== '')));
@@ -276,26 +277,36 @@ final readonly class SiteDiscoverySearch implements Search
         return ($start > 0 ? '… ' : '') . trim($window) . (mb_strlen($body) > $start + $this->excerptLength ? ' …' : '');
     }
 
-    private function score(string $searchText, string $normalizedQuery): float
+    /**
+     * The page named after the words comes before every page that only mentions them, however often it does.
+     */
+    private function score(string $title, string $searchText, string $normalizedQuery): float
     {
-        if ($searchText === $normalizedQuery) {
-            return 100.0;
-        }
-
         if (str_contains($searchText, $normalizedQuery)) {
-            return 10.0 + substr_count($searchText, $normalizedQuery);
+            $titleScore = match (true) {
+                $title === $normalizedQuery => 200.0,
+                $this->hasWordsStartingWith($title, $normalizedQuery) => 100.0,
+                default => 0.0,
+            };
+
+            return $titleScore + 10.0 + substr_count($searchText, $normalizedQuery);
         }
 
         $score = 0.0;
         $terms = preg_split('/\s+/', $normalizedQuery) ?: [];
 
         foreach ($terms as $term) {
-            if (is_string($term) && $term !== '' && str_contains($searchText, $term)) {
-                $score += 1.0;
+            if ($term !== '' && str_contains($searchText, $term)) {
+                $score += $this->hasWordsStartingWith($title, $term) ? 1.5 : 1.0;
             }
         }
 
         return $score;
+    }
+
+    private function hasWordsStartingWith(string $text, string $start): bool
+    {
+        return preg_match('/(?<![\pL\pN])' . preg_quote($start, '/') . '/u', $text) === 1;
     }
 
     /**

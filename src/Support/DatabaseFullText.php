@@ -12,6 +12,12 @@ use Throwable;
 
 final class DatabaseFullText
 {
+    /** InnoDB's default for innodb_ft_min_token_size. */
+    private const int MYSQL_SHORTEST_WORD = 3;
+
+    /** Those of three letters or more in INFORMATION_SCHEMA.INNODB_FT_DEFAULT_STOPWORD. */
+    private const array MYSQL_STOP_WORDS = ['about', 'are', 'com', 'for', 'from', 'how', 'that', 'the', 'this', 'und', 'was', 'what', 'when', 'where', 'who', 'will', 'with', 'www'];
+
     /**
      * @param  non-empty-list<DatabaseSearchExpression>  $expressions
      */
@@ -75,13 +81,21 @@ final class DatabaseFullText
         return in_array($connection->getDriverName(), ['mysql', 'mariadb', 'pgsql'], true);
     }
 
-    private static function escapeBooleanTerm(string $term): string
+    /**
+     * The words MySQL and MariaDB hold in their index: they end a word at anything that is no letter or digit, and leave
+     * out words of one or two letters and their stop words. Asking for a word that is not there finds nothing at all.
+     *
+     * @param  non-empty-list<non-empty-string>  $terms
+     * @return list<string>
+     */
+    private function indexedWords(array $terms): array
     {
-        return str_replace(
-            ['\\', '+', '-', '>', '<', '(', ')', '~', '*', '"', '@'],
-            ['\\\\', '\+', '\-', '\>', '\<', '\(', '\)', '\~', '\*', '\"', '\@'],
-            $term,
-        );
+        $words = preg_split('/[^\pL\pN\pM_]+/u', implode(' ', $terms));
+
+        return $words === false ? [] : array_values(array_unique(array_filter(
+            $words,
+            static fn (string $word): bool => mb_strlen($word) >= self::MYSQL_SHORTEST_WORD && ! in_array($word, self::MYSQL_STOP_WORDS, true),
+        )));
     }
 
     /**
@@ -203,13 +217,19 @@ final class DatabaseFullText
         array $terms,
         DatabaseFullTextSearch $fallback,
     ): DatabaseFullTextSearch {
+        $words = $this->indexedWords($terms);
+
+        if ($words === []) {
+            return $fallback;
+        }
+
         $columns = implode(', ', array_map(
             static fn (DatabaseSearchExpression $expression): string => $expression->expression->sql,
             $expressions,
         ));
         $booleanQuery = implode(' ', array_map(
-            static fn (string $term): string => '+' . self::escapeBooleanTerm($term) . '*',
-            $terms,
+            static fn (string $word): string => '+' . $word . '*',
+            $words,
         ));
 
         return new DatabaseFullTextSearch(

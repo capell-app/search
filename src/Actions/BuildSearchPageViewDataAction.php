@@ -31,7 +31,9 @@ final readonly class BuildSearchPageViewDataAction
 
     public function handle(Request $request): SearchPageViewData
     {
-        $query = (string) $request->query('q', '');
+        $typed = $request->query('q');
+        // An address with q[]=... holds a list, which is no words to search for.
+        $query = is_string($typed) ? $typed : '';
         $data = $this->searchRequestData(
             query: $query,
             page: min(max(1, (int) $request->query('page', 1)), max(1, Config::integer('capell-search.max_page', 100))),
@@ -53,12 +55,12 @@ final readonly class BuildSearchPageViewDataAction
         );
 
         if (CanCollectSearchAnalyticsAction::run($request)) {
-            RecordSearchAction::dispatchAfterResponse(
-                $data,
-                $results->total(),
-                CreateSearchVisitorIdentityAction::run($request, $data->siteId),
-            );
+            RecordSearchAction::dispatchAfterResponse($data, $results->total());
         }
+
+        // Read once for the page: each read of a setting asks the database.
+        $minimumLength = ResolveSearchSettingAction::run('minimum_query_length', 'capell-search.minimum_query_length', 2);
+        $minimumLength = is_numeric($minimumLength) ? (int) $minimumLength : 2;
 
         return new SearchPageViewData(
             query: $query,
@@ -67,7 +69,7 @@ final readonly class BuildSearchPageViewDataAction
             facetGroups: $facetGroups,
             clickTrackingTokens: collect($results->items())
                 ->mapWithKeys(static fn (SearchResultData $result): array => [
-                    $result->url => GenerateSearchClickTokenAction::run($data, $result->url),
+                    $result->url => GenerateSearchClickTokenAction::run($data, $result->url, $minimumLength),
                 ])
                 ->all(),
         );
@@ -83,7 +85,7 @@ final readonly class BuildSearchPageViewDataAction
         /** @var list<SearchResultData> $items */
         $items = [];
 
-        $results = (new Paginator($items, 0, $data->perPage, $data->page))->withPath($request->url());
+        $results = new Paginator($items, 0, $data->perPage, $data->page)->withPath($request->url());
 
         return new SearchPageViewData(
             query: $query,

@@ -95,3 +95,14 @@ test('search result sanitization supports configured public meta keys', function
         'reading_time' => '4 min',
     ]);
 });
+
+test('a public page whose address only starts like the admin address is still found', function (string $url): void {
+    $result = SanitizeSearchResultAction::run(new SearchResultData('Page', $url, ''));
+
+    expect($result)->toBeInstanceOf(SearchResultData::class)
+        ->and($result?->url)->toBe($url);
+})->with(['/cpd-courses', '/administration', 'https://example.test/filament-lamps/bayonet']);
+
+test('the admin itself stays out of the results', function (string $url): void {
+    expect(SanitizeSearchResultAction::run(new SearchResultData('Page', $url, '')))->toBeNull();
+})->with(['/admin', '/admin/', '/admin/users', 'admin/users', '/cp/users', 'https://example.test/filament?tab=1']);

@@ -7,7 +7,7 @@ This guide is for editors who tune site search and owners deciding what should b
 ### How to choose what is searchable
 
 1. Open **Extensions**, select **Search**, then open **Settings**.
-2. Choose the driver. The default, site discovery, searches the public pages of the site and needs no index or source list. Only the Scout driver uses content sources: with Scout, turn on each registered source that should appear in public search.
+2. Under **Advanced**, choose the driver. The default, site discovery, searches the public pages of the site and needs no index or source list. Only the Scout driver uses content sources: with Scout, turn on each registered source that should appear in public search.
 3. Set logging, retention, and result behaviour.
 4. Save. Visitors can now find your public pages (or, with Scout, the enabled sources) from the search box.
 
@@ -29,7 +29,7 @@ The **Top searches** widget shows your most searched terms. **Trending searches*
 ### How to add a synonym
 
 1. Open **Extensions** → **Search** → **Settings**.
-2. In **Search curation**, add a **Query** and its equivalent queries (for example "tee" and "T-shirt").
+2. In **Search curation**, under **Synonyms**, add a **Word** and what it **Means the same as** (for example "tee" and "T-shirt").
 3. Save. Now either word finds the same results.
 
 The same **Search curation** section also lets you correct common typos and promote a chosen answer for a query.

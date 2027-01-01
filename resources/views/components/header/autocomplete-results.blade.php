@@ -86,7 +86,7 @@
     </div>
 
     <a
-        href="{{ route('capell-frontend.search', absolute: false) }}"
+        href="{{ \Capell\Search\Support\SearchAddress::results() }}"
         class="border-outline/50 text-on-surface hover:bg-surface-low border-t px-3 py-2 text-sm font-medium transition"
         data-site-search-all-results
         hidden

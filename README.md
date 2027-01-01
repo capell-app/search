@@ -35,7 +35,7 @@ The searchable-source registry and Search contract keep indexing backends replac
 - Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.100`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
-- Keep the host Laravel scheduler running so package-registered schedules can execute: `search:purge (monthly; package registered)`.
+- Keep the host Laravel scheduler running so package-registered schedules can execute: `search:purge (daily; package registered)`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `search` cache tags.
 
@@ -52,6 +52,7 @@ The searchable-source registry and Search contract keep indexing backends replac
 - Zero-result searches widget (admin).
 - Site search settings screen (admin).
 - Native Search curation settings (admin).
+- Close-up of the site search box (frontend).
 
 ## Install Impact
 
@@ -63,7 +64,7 @@ The searchable-source registry and Search contract keep indexing backends replac
 - Database changes: package migrations are declared.
 - Config: `config/capell-search.php`.
 - Settings: `Capell\Search\Settings\SearchSettings`.
-- Queues or schedules: scheduled commands `search:purge (monthly; package registered)`.
+- Queues or schedules: scheduled commands `search:purge (daily; package registered)`.
 - Cache tags: `search`.
 - Commands: `capell:search:screenshot-fixture`, `search:flush`, `search:index`, `search:purge`, `search:rehash-logs`.
 

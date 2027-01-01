@@ -6,6 +6,7 @@ namespace Capell\Search\Actions;
 
 use Capell\DiscoveryFoundation\Actions\ReplacePhraseAction;
 use Capell\DiscoveryFoundation\Actions\ResolveTypoCorrectionAction;
+use Capell\Search\Support\SynonymText;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
@@ -74,7 +75,8 @@ final class ResolveExpandedSearchQueriesAction
             }
 
             if (is_string($aliases)) {
-                $phrases[] = NormalizeSearchQueryAction::run($aliases);
+                // Text saved before phrases were kept as a list still holds them with commas between.
+                $aliases = SynonymText::phrases($aliases);
             }
 
             if (is_array($aliases)) {

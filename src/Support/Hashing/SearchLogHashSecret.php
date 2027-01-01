@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Search\Support\Hashing;
 
+use Capell\Core\Support\Patching\EnvFileEditor;
 use RuntimeException;
 
 /**
@@ -29,6 +30,27 @@ final class SearchLogHashSecret
         throw_if($secret === null, RuntimeException::class, sprintf('Search log hashing needs %s; it never falls back to APP_KEY.', self::ENVIRONMENT_KEY));
 
         return $secret;
+    }
+
+    /**
+     * Writes a random secret to the environment file when the site has none, so searches are recorded from the
+     * first day. A secret that is there already stays, because the stored hashes are keyed by it.
+     */
+    public static function createWhenMissing(string $environmentFile): void
+    {
+        if (self::configured()) {
+            return;
+        }
+
+        $editor = new EnvFileEditor($environmentFile);
+        $secret = trim((string) $editor->get(self::ENVIRONMENT_KEY), " \t\r\"'");
+
+        if ($secret === '') {
+            $secret = bin2hex(random_bytes(32));
+            $editor->set(self::ENVIRONMENT_KEY, $secret)->save();
+        }
+
+        config()->set('capell-search.logs.hash_secret', $secret);
     }
 
     /**

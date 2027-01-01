@@ -24,7 +24,6 @@ beforeEach(function (): void {
     config()->set('capell-search.logs.table_name', 'search_logs');
     config()->set('capell-search.minimum_query_length', 2);
     config()->set('capell-search.record_search_logs', true);
-    config()->set('capell-search.hash_visitor_data', true);
 
     SearchLogsTable::recreate();
 });
@@ -33,7 +32,7 @@ afterEach(function (): void {
     Schema::dropIfExists('search_logs');
 });
 
-test('logs valid searches with normalized query and hashed visitor data', function (): void {
+test('logs what was searched for and how many results it had, never who searched', function (): void {
     $log = RecordSearchAction::run(
         new SearchRequestData(
             query: '  Laravel   Search  ',
@@ -52,8 +51,8 @@ test('logs valid searches with normalized query and hashed visitor data', functi
     expect($log->normalized_query)->toBe(HashSearchRetentionValueAction::run('laravel search'));
     expect($log->getAttribute('normalized_query_hash'))->toBe(HashSearchRetentionValueAction::run('laravel search'));
     expect($log->results_count)->toBe(7);
-    expect($log->ip_hash)->toBe(searchVisitorIdentity()->ipHash)
-        ->and($log->user_agent_hash)->toBe(searchVisitorIdentity()->userAgentHash);
+    expect($log->refresh()->ip_hash)->toBeNull()
+        ->and($log->user_agent_hash)->toBeNull();
     expect($log->searched_at)->toBeInstanceOf(CarbonImmutable::class);
     $rawQuery = DB::table('search_logs')->where('id', $log->getKey())->value('query');
     $rawNormalized = DB::table('search_logs')->where('id', $log->getKey())->value('normalized_query');
@@ -96,21 +95,6 @@ test('respects disabled search logging', function (): void {
     expect(SearchLog::query()->count())->toBe(0);
 });
 
-test('omits visitor hashes when visitor hashing is disabled', function (): void {
-    config()->set('capell-search.hash_visitor_data', false);
-
-    $log = RecordSearchAction::run(
-        new SearchRequestData(query: 'Laravel Search'),
-        1,
-        searchVisitorIdentity(),
-    );
-
-    $log = searchLogResult($log);
-
-    expect($log->ip_hash)->toBeNull();
-    expect($log->user_agent_hash)->toBeNull();
-});
-
 test('records clicked result url on an existing search log', function (): void {
     $log = SearchLog::factory()->create([
         'clicked_result_url' => null,
@@ -121,6 +105,7 @@ test('records clicked result url on an existing search log', function (): void {
 
     expect($updatedLog->clicked_result_url)->toBe('/search-result');
     expect($log->refresh()->clicked_result_url)->toBe('/search-result');
+
     $rawPath = DB::table('search_logs')->where('id', $log->getKey())->value('clicked_result_url');
     $rawPathHash = DB::table('search_logs')->where('id', $log->getKey())->value('clicked_result_hash');
     expect($rawPath)->toBeString()->not->toContain('/search-result')

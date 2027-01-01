@@ -45,13 +45,6 @@ final class SearchSettingsSchema implements HasSchema
                         'capell-search::settings.show_header_search_helper',
                     ),
                     HelperText::apply(
-                        Select::make('driver')
-                            ->label(__('capell-search::settings.driver'))
-                            ->options(SearchDriver::class)
-                            ->required(),
-                        'capell-search::settings.driver_helper',
-                    ),
-                    HelperText::apply(
                         TextInput::make('results_per_page')
                             ->label(__('capell-search::settings.results_per_page'))
                             ->integer()
@@ -167,17 +160,19 @@ final class SearchSettingsSchema implements HasSchema
                 ->collapsed()
                 ->schema([
                     HelperText::apply(
+                        Select::make('driver')
+                            ->label(__('capell-search::settings.driver'))
+                            ->options(SearchDriver::class)
+                            ->required(),
+                        'capell-search::settings.driver_helper',
+                    ),
+                    HelperText::apply(
                         TextInput::make('log_retention_days')
                             ->label(__('capell-search::settings.log_retention_days'))
                             ->integer()
                             ->minValue(1)
                             ->suffix(__('capell-admin::form.days')),
                         'capell-search::settings.log_retention_days_helper',
-                    ),
-                    HelperText::apply(
-                        Toggle::make('hash_visitor_data')
-                            ->label(__('capell-search::settings.hash_visitor_data')),
-                        'capell-search::settings.hash_visitor_data_helper',
                     ),
                     HelperText::apply(
                         TextInput::make('minimum_query_length')

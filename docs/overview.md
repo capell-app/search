@@ -20,7 +20,7 @@ Open **Extensions > Search > Settings**. The page is protected by `View:SearchSe
 
 - show or hide the package's header search trigger;
 - choose the search driver, results-per-page limit, minimum query length, and the registered content sources to include; and
-- decide whether to record query logs, how long to retain them, and whether visitor data is hashed.
+- decide whether to record searches and how long to keep them.
 
 **Enable search** is the master switch: while it is off the header button, the results page, type-ahead and click tracking are all unavailable and return 404. **Show header search** hides only the header button and leaves the search page and type-ahead live. Use **Enable search** as the switch for taking public search offline.
 
@@ -52,9 +52,9 @@ The widgets are restricted to their configured admin or super-admin roles and da
 
 - Only a full results-page search creates a search log; autocomplete does not. The write is deferred until after the response and is skipped for a blank or too-short query, a request without a resolved site, or a request carrying `Sec-GPC: 1`, `DNT: 1`, or `X-Do-Not-Track: 1` while privacy-signal support is enabled.
 - The canonical query and a clicked result path are encrypted. Hashes are retained for grouping and click ranking, alongside result count, site, language, and search time.
-- Those hashes are keyed by `CAPELL_SEARCH_LOG_HASH_SECRET`, never by `APP_KEY`. Set it to a long random value (for example `openssl rand -base64 48`) before relying on search insights. While it is missing, no searches or clicks are recorded and the Search health check fails with the fix. Each row records a short identifier of the secret that keyed it (never the secret), so after setting or rotating the secret, the `search:rehash-logs` command re-keys retained rows from their encrypted values and the upgrade re-keys rows hashed under `APP_KEY`. It is safe to run again; rows whose values no longer decrypt are left unchanged and reported.
-- With **Hash visitor logs** enabled, IP address and user-agent values are stored only as rotating, site-specific HMAC hashes keyed by `capell-search.visitor_hash_secret`, else the search log hash secret. Turning it off stores neither value; it does not store them in plaintext.
-- Turning off **Record search logs** stops future query rows but does not delete existing rows. The configured retention window is enforced by the monthly `search:purge` schedule, so Laravel's scheduler must run in production. Changing the window does not purge immediately; operations can run `search:purge` for an immediate cleanup.
+- Those hashes are keyed by `CAPELL_SEARCH_LOG_HASH_SECRET`, never by `APP_KEY`. The installation and the upgrade write a random value to the environment file when there is none, so searches are recorded from the first day. If that file cannot be written (a read-only server, or a file that is a link), they say so: set it to a long random value yourself, for example with `openssl rand -base64 48`. Several servers with an environment file each need the same value. While it is missing, no searches or clicks are recorded and the Search health check fails with the fix. Each row records a short identifier of the secret that keyed it (never the secret), so after setting or rotating the secret, the `search:rehash-logs` command re-keys retained rows from their encrypted values and the upgrade re-keys rows hashed under `APP_KEY`. It is safe to run again; rows whose values no longer decrypt are left unchanged and reported.
+- A search log never holds who searched: no IP address, no browser and no hash of either.
+- Turning off **Record searches** stops future query rows but does not delete existing rows. The configured retention window is enforced by the daily `search:purge` schedule, so Laravel's scheduler must run in production. Changing the window does not purge immediately; operations can run `search:purge` for an immediate cleanup.
 
 ## Good to know
 

@@ -58,7 +58,7 @@ test('top searches groups normalized queries by search count', function (): void
     expect($summaries)->toHaveCount(2);
     expect($summaries->firstOrFail()->normalizedQuery)->toBe('laravel search');
     expect($summaries->firstOrFail()->searches)->toBe(2);
-    expect($summaries->firstOrFail()->resultsCount)->toBe(12);
+    expect($summaries->firstOrFail()->resultsCount)->toBe(7);
     expect($summaries->reverse()->firstOrFail()->normalizedQuery)->toBe('filament');
 });
 

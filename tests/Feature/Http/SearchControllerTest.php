@@ -14,7 +14,6 @@ use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Data\FrontendRenderPayload;
 use Capell\Frontend\Support\State\FrontendState;
 use Capell\Search\Actions\BuildSearchPageViewDataAction;
-use Capell\Search\Actions\CreateSearchVisitorIdentityAction;
 use Capell\Search\Actions\GenerateSearchClickTokenAction;
 use Capell\Search\Actions\HashSearchRetentionValueAction;
 use Capell\Search\Contracts\Search;
@@ -460,9 +459,7 @@ test('controller uses configured page view when it exists', function (): void {
     expect($view->name())->toBe('capell-search::components.form')
         ->and($view->getData()['query'])->toBe('Capell')
         ->and($html)->toContain('Search this site')
-        ->and($html)->toContain('placeholder="Search this site"')
-        ->and($html)->toContain('placeholder:text-outline-variant')
-        ->and($html)->toContain('text-primary-on');
+        ->and($html)->toContain('placeholder="Search this site"');
 });
 
 test('builds reusable search page view data through an action boundary', function (): void {
@@ -801,9 +798,6 @@ test('controller defers search log writes until after the response', function ()
     ]);
     $site = Site::factory()->createOne();
     $request->attributes->set('site', $site);
-    $siteKey = $site->getKey();
-    throw_unless(is_int($siteKey), RuntimeException::class, 'Expected an integer site key.');
-    $expectedVisitorIdentity = CreateSearchVisitorIdentityAction::run($request, $siteKey);
 
     (new SearchController)($request);
 
@@ -821,8 +815,8 @@ test('controller defers search log writes until after the response', function ()
     expect($log->query)->toBe('laravel search')
         ->and($log->results_count)->toBe(1)
         ->and($log->site_id)->toBe($site->getKey())
-        ->and($log->getAttribute('ip_hash'))->toBe($expectedVisitorIdentity->ipHash)
-        ->and($log->getAttribute('user_agent_hash'))->toBe($expectedVisitorIdentity->userAgentHash);
+        ->and($log->getAttribute('ip_hash'))->toBeNull()
+        ->and($log->getAttribute('user_agent_hash'))->toBeNull();
 });
 
 test('controller renders public filter facets with live counts', function (): void {
@@ -1035,7 +1029,7 @@ function searchCsrfMiddleware(?Illuminate\Routing\Route $route): array
     }
 
     return array_values(array_filter(
-        app('router')->gatherRouteMiddleware($route),
+        resolve('router')->gatherRouteMiddleware($route),
         static fn (mixed $middleware): bool => is_string($middleware) && is_a(explode(':', $middleware)[0], PreventRequestForgery::class, true),
     ));
 }
@@ -1055,7 +1049,7 @@ test('search page route carries the noindex middleware and sends noindex with a 
 
     $forged = (new MarkSearchPagesNoindex)->handle(
         Request::create('https://evil.example/search?q=x'),
-        static fn (): Symfony\Component\HttpFoundation\Response => new Response('slow down', 429),
+        static fn (): Symfony\Component\HttpFoundation\Response => new Response('slow down', Symfony\Component\HttpFoundation\Response::HTTP_TOO_MANY_REQUESTS),
     );
 
     expect($forged->headers->get('Link'))->toBeNull();

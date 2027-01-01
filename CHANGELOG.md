@@ -4,6 +4,30 @@ All notable changes to `capell-app/search` will be documented in this file.
 
 ## Unreleased
 
+- Installing Search on a site without an environment file no longer reports an error. It says what to set.
+- With a search service or the database through Laravel Scout, records that belong to no language, such as products without a translation, are found in every language. Before, they were missing from the results, or `/search` answered with an error. Search sees this from the model by itself, so a source that is registered already needs no change.
+- The search window has its spacing and loading bars on a site that uses the finished styles.
+- With a search service through Laravel Scout, a source that the service does not hold, such as the articles of the Knowledge Base, is left out. The results of the other sources stay.
+- Searches are recorded from the installation on, for the Top, Trending and Zero-result lists on the dashboard. Installing Search writes the random value that recording needs to the environment file, and an upgrade does the same for a site without one. If the file cannot be written, both say what to set. **Record searches** in the Search settings switches it off.
+- A recorded search holds the words, the number of results and the result opened, never who searched. The setting **Hash visitor logs** is gone, because there is nothing left to hash.
+- Searches older than the time in the settings are deleted once a day. It was once a month.
+- The result a visitor opens from the results page is recorded, so results that people often open rise.
+- The search box in the header finds pages by their synonyms and corrected spellings too, after the pages that hold the words typed.
+- A synonym saved as one text with commas, such as "t-shirt, polo shirt", counts as several words without being saved again.
+- With the built-in index, the page named after the words comes first, before pages that only mention them. The words of the domain no longer match every page.
+- Pages whose address only begins like the one of the admin, such as `/administration` or `/cpd-courses`, are found.
+- `CAPELL_SITE_SEARCH_DRIVER` works on an installed site. Another driver chosen in the settings still wins over it.
+- With the database driver on MySQL and MariaDB, words with a hyphen and small words such as "the" no longer empty the results.
+- Each word of a search is marked in the results, also when the words stand apart, and in capitals and small letters alike for letters such as "Ü".
+- With the database and Scout drivers, a page changed lately comes before an older one that fits as well.
+- The dashboard names the number of different searches, and Top searches shows how many results the latest search for a term had.
+- The Search settings are in plain words, and the search driver is under Advanced.
+- `/search?q[]=…` answers with an empty search instead of an error.
+- Lists, clean-ups and links between tables find their rows through an index. Run the new migration.
+- A site that stands below a path, such as `/shop`, or a language below `/fr`, has its search there too: `/shop/search`. The boxes, the suggestions and the results stay on that site. They went to the first site of the domain. A site at the root keeps `/search`.
+- The search page also works beside Theme Foundation 1.0.66 and older, so Search can be updated first.
+- The search page takes its colours from the colour set of the site, light and dark, and starts on the line of the header. It was navy and grey under every set.
+- The menu on a phone or tablet starts with a search box over its full width. Before, it had only a small round button at its edge. It needs Theme Foundation 1.0.67.
 - A theme's search box no longer asks the database whether search is on while a page is drawn, on a site that has the Search package but has not installed it. The start page of the Knowledge theme failed or lost its first section there. Such a site shows no search box, because nothing would answer it.
 - The page behind the open search window is dark and no longer blurred, which some devices redraw slowly.
 - Search goes by the blocks that a page shows now, the last words of a countdown included once its time has come.

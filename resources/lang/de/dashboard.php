@@ -13,6 +13,7 @@ return [
     'top_searches' => 'Häufigste Suchanfragen',
     'trend' => 'Trend',
     'trending_searches' => 'Trendende Suchanfragen',
+    'unique_queries' => 'Verschiedene Suchanfragen',
     'zero_result_rate' => 'Rate ergebnisloser Suchanfragen',
     'zero_result_searches' => 'Ergebnislose Suchanfragen',
 ];

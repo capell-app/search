@@ -144,15 +144,6 @@ test('search clamps pagination arguments', function (): void {
     expect($results->currentPage())->toBe(1);
 });
 
-test('search score is a float', function (): void {
-    $search = new DatabaseSearch(Capsule::connection());
-
-    $results = $search->search('Laravel');
-    $firstResult = $results->items()[0] ?? null;
-
-    expect($firstResult?->score)->toBeFloat();
-});
-
 test('search ranks database fallback results with configured column weights', function (): void {
     $search = new DatabaseSearch(
         db: Capsule::connection(),

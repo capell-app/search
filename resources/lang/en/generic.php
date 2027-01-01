@@ -32,4 +32,8 @@ return [
     'view_all_results' => 'View all results',
     'upgrade_encrypt_search_log_pii' => 'Encrypt search history recorded before searches were stored encrypted',
     'upgrade_rehash_search_logs' => 'Re-key search history hashes with the search log hash secret',
+    'upgrade_search_log_secret' => 'Record searches for the dashboard',
+    'search_log_secret_created' => 'Search now records the words people search for and the number of results, never who searched. The dashboard shows them. To stop it, switch off Record searches in the Search settings.',
+    'search_log_secret_missing' => 'Searches are not recorded, because the environment file could not be written. Set :key in it to a long random value.',
+    'search_log_secret_config_cached' => 'The configuration is cached. Run "php artisan config:cache" again, or no search is recorded.',
 ];

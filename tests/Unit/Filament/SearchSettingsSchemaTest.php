@@ -29,29 +29,26 @@ it('builds search settings with driver, logging, and privacy controls', function
     $driverSelect = collect($components)
         ->first(fn (mixed $component): bool => $component instanceof Select && $component->getName() === 'driver');
 
-    expect($schema)->toHaveCount(3)
-        ->and($schema[0])->toBeInstanceOf(Grid::class)
-        ->and(searchSettingsComponentNames($schema))->toContain(
-            'enabled',
-            'show_header_search',
-            'driver',
-            'results_per_page',
-            'record_search_logs',
-            'log_retention_days',
-            'hash_visitor_data',
-            'minimum_query_length',
-            'synonyms',
-            'typo_corrections',
-            'typo_terms',
-            'typo_max_distance',
-            'promoted_results',
-            'queries',
-            'title',
-            'url',
-            'excerpt',
-            'type',
-            'score',
-        )
+    expect(searchSettingsComponentNames($schema))->toContain(
+        'enabled',
+        'show_header_search',
+        'driver',
+        'results_per_page',
+        'record_search_logs',
+        'log_retention_days',
+        'minimum_query_length',
+        'synonyms',
+        'typo_corrections',
+        'typo_terms',
+        'typo_max_distance',
+        'promoted_results',
+        'queries',
+        'title',
+        'url',
+        'excerpt',
+        'type',
+        'score',
+    )
         ->and($driverSelect)->toBeInstanceOf(Select::class)
         ->and(array_keys($driverSelect->getOptions()))->toBe(array_map(
             static fn (SearchDriver $driver): string => $driver->value,
@@ -59,7 +56,7 @@ it('builds search settings with driver, logging, and privacy controls', function
         ));
 });
 
-it('keeps log retention, visitor hashing and minimum query length in the collapsed Advanced section', function (): void {
+it('keeps the driver, log retention and minimum query length in the collapsed Advanced section', function (): void {
     // Catches: rarely changed settings drifting back into the main grid, or the section losing the key the Settings search uses to mark Advanced results.
     $schema = SearchSettingsSchema::make(Schema::make());
     $advanced = $schema[2] ?? null;
@@ -68,11 +65,11 @@ it('keeps log retention, visitor hashing and minimum query length in the collaps
     expect($advanced->getKey(isAbsolute: false))->toBe('advanced')
         ->and($advanced->isCollapsed())->toBeTrue()
         ->and(searchSettingsComponentNames([$advanced]))->toBe([
+            'driver',
             'log_retention_days',
-            'hash_visitor_data',
             'minimum_query_length',
         ])
-        ->and(searchSettingsComponentNames([$schema[0]]))->not->toContain('hash_visitor_data');
+        ->and(searchSettingsComponentNames([$schema[0]]))->not->toContain('driver');
 });
 
 it('rejects destinations at the real promotion form boundary without losing author input', function (string $url): void {
@@ -228,19 +225,11 @@ it('adds translated helper text to operational and promoted result settings', fu
     expect($repeaterHelper[0]->getContent())
         ->toBe(__('capell-search::settings.promoted_results_helper'));
 
-    expect($helperTranslations['results_per_page'])
-        ->toContain('public search results', 'organic results', 'page one')
-        ->and($helperTranslations['minimum_query_length'])
-        ->toContain('characters', 'normalisation', 'no results')
-        ->and($helperTranslations['log_retention_days'])
-        ->toContain('searched_at', 'deletes')
-        ->and($helperTranslations['queries'])
-        ->toContain('normalised query', 'exactly')
-        ->and($helperTranslations['score'])
-        ->toContain('does not change organic ranking')
-        ->and(__('capell-search::settings.promoted_results_helper'))
-        ->toContain('page one', 'above organic results')
-        ->toContain('without changing ranking');
+    // An owner reads these: no names from the code.
+    expect(implode(' ', $helperTranslations) . __('capell-search::settings.promoted_results_helper'))
+        ->not->toMatch('/searched_at|Action\b|Levenshtein|normalis|slot|driver returns/i')
+        ->and($helperTranslations['results_per_page'])->toContain('first page')
+        ->and($helperTranslations['log_retention_days'])->toContain('deleted');
 });
 
 /**

@@ -12,6 +12,7 @@ use Capell\Search\Data\SearchFilterData;
 use Capell\Search\Data\SearchRequestData;
 use Capell\Search\Support\PubliclyReadableSearchPaginator;
 use Capell\Search\Support\SearchableSourceRegistry;
+use Capell\Search\Support\SearchAddress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -210,6 +211,6 @@ final readonly class BuildSearchFacetGroupsAction
             unset($parameters[$key]);
         }
 
-        return route('capell-frontend.search', $parameters);
+        return SearchAddress::results($parameters, absolute: true);
     }
 }

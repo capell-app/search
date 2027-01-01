@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Search\Actions;
 
 use Capell\Search\Data\AutocompleteQuerySuggestionData;
+use Capell\Search\Support\SearchAddress;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
@@ -46,7 +47,7 @@ final class BuildAutocompleteQuerySuggestionsAction
             $suggestions[] = new AutocompleteQuerySuggestionData(
                 query: $term,
                 searches: 0,
-                url: route('capell-frontend.search', ['q' => $term], false),
+                url: SearchAddress::results(['q' => $term]),
             );
 
             if (count($suggestions) >= $limit) {

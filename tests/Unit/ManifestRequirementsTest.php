@@ -147,7 +147,7 @@ it('declares implemented search gap features contributions and actions', functio
             'type' => 'scheduled-job',
             'class' => SearchLogPurgeScheduleContribution::class,
             'command' => 'search:purge',
-            'frequency' => 'monthly',
+            'frequency' => 'daily',
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'console-command',

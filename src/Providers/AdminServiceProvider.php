@@ -102,7 +102,7 @@ final class AdminServiceProvider extends ServiceProvider
 
         CapellAdmin::registerOverviewStat(
             key: 'search_overview.unique_queries',
-            label: fn (): string => __('capell-search::dashboard.query'),
+            label: fn (): string => __('capell-search::dashboard.unique_queries'),
             value: fn (): int => $this->searchOverview()['uniqueQueries'],
             group: fn (): string => __('capell-search::dashboard.group'),
             sort: 111,
@@ -113,7 +113,7 @@ final class AdminServiceProvider extends ServiceProvider
         CapellAdmin::registerOverviewStat(
             key: 'search_overview.zero_result_rate',
             label: fn (): string => __('capell-search::dashboard.zero_result_rate'),
-            value: fn (): string => (string) Number::format($this->searchOverview()['zeroResultRate'], precision: 1, locale: app()->getLocale()) . '%',
+            value: fn (): string => Number::format($this->searchOverview()['zeroResultRate'], precision: 1, locale: app()->getLocale()) . '%',
             group: fn (): string => __('capell-search::dashboard.group'),
             color: 'warning',
             sort: 112,
@@ -182,7 +182,7 @@ final class AdminServiceProvider extends ServiceProvider
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('search:purge')->monthly();
+            $schedule->command('search:purge')->daily();
         });
 
         return $this;

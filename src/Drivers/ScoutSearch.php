@@ -15,8 +15,11 @@ use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -26,6 +29,11 @@ use Throwable;
  */
 class ScoutSearch implements Search
 {
+    private const string LANGUAGE_FIELD = 'language_id';
+
+    /** A single one may happen to be for every language in a source where the others have one. */
+    private const int RECORDS_TO_ASK = 20;
+
     private const int MINIMUM_PER_PAGE = 1;
 
     private const int MAXIMUM_PER_PAGE = 100;
@@ -75,6 +83,8 @@ class ScoutSearch implements Search
 
         $sourceResults = $this->registry
             ->enabled()
+            // A source whose records the search service does not hold has nothing to give, and must not stop the others.
+            ->filter(static fn (SearchableSourceData $source): bool => method_exists($source->modelClass, 'search'))
             ->filter(fn (SearchableSourceData $source): bool => $this->sourceMatchesFilters($source, $filters))
             ->map(fn (SearchableSourceData $source): array => $this->searchSource(
                 source: $source,
@@ -134,8 +144,8 @@ class ScoutSearch implements Search
             call_user_func([$builder, 'where'], 'site_id', $siteId);
         }
 
-        if ($languageId !== null && is_callable([$builder, 'where'])) {
-            call_user_func([$builder, 'where'], 'language_id', $languageId);
+        if ($languageId !== null && is_callable([$builder, 'where']) && $this->hasLanguage($source->modelClass)) {
+            call_user_func([$builder, 'where'], self::LANGUAGE_FIELD, $languageId);
         }
 
         if ($filters instanceof SearchFilterData && $filters->types !== [] && is_callable([$builder, 'whereIn'])) {
@@ -157,6 +167,48 @@ class ScoutSearch implements Search
         ];
     }
 
+    /**
+     * Whether the records of a source belong to a language. Those of a source without one are for every visitor, and
+     * asking for a language would leave them all out, or fail on a column that is not there. The model itself shows
+     * it, so that no source has to say so when it registers.
+     */
+    private function hasLanguage(string $modelClass): bool
+    {
+        if (! is_a($modelClass, Model::class, true)) {
+            return true;
+        }
+
+        $filtersInTable = in_array(config('scout.driver'), ['collection', 'database'], true);
+
+        // Null is not kept: a source without records shows nothing yet.
+        $answer = Cache::remember(
+            sprintf('capell-search:source-language:%s:%s', $filtersInTable ? 'table' : 'service', $modelClass),
+            300,
+            function () use ($modelClass, $filtersInTable): ?string {
+                $model = new $modelClass;
+                $hasColumn = $model->getConnection()->getSchemaBuilder()->hasColumn($model->getTable(), self::LANGUAGE_FIELD);
+
+                if ($filtersInTable) {
+                    return $hasColumn ? 'yes' : 'no';
+                }
+
+                // A search service only knows what it was given, which need not be what the table holds.
+                $records = $model->newQuery()
+                    ->when($hasColumn, static fn (Builder $query): Builder => $query->whereNotNull(self::LANGUAGE_FIELD))
+                    ->limit(self::RECORDS_TO_ASK)
+                    ->get();
+
+                if ($records->isEmpty()) {
+                    return null;
+                }
+
+                return $records->contains(fn (Model $record): bool => ($this->publicSearchPayload($record)[self::LANGUAGE_FIELD] ?? null) !== null) ? 'yes' : 'no';
+            },
+        );
+
+        return $answer === 'yes';
+    }
+
     private function mapModelToResult(object $model, SearchableSourceData $source, string $query): SearchResultData
     {
         $row = $this->publicSearchPayload($model);
@@ -170,7 +222,6 @@ class ScoutSearch implements Search
             excerpt: $this->truncate($excerptRaw),
             type: (string) ($row['type'] ?? $row[$this->typeColumn] ?? $source->type),
             score: $this->resultScore($row, $title . ' ' . $excerptRaw, $query) * $source->weight,
-            typeLabel: null,
             sourceKey: $source->key,
             updatedAt: $this->updatedAt($row),
             meta: is_array($row['meta'] ?? null) ? $row['meta'] : [],

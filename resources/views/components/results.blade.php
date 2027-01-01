@@ -8,19 +8,19 @@
 <section
     class="site-search-results"
     aria-label="{{ __('capell-search::generic.results_label') }}"
-    data-site-search-click-url="{{ route('capell-frontend.search.click') }}"
+    data-site-search-click-url="{{ \Capell\Search\Support\SearchAddress::click() }}"
 >
     @if ($query === '')
-        <p class="text-on-surface-variant">{{ __('capell-search::generic.empty_query') }}</p>
+        <p>{{ __('capell-search::generic.empty_query') }}</p>
     @elseif ($results->isEmpty() && $results->hasMorePages())
-        <p class="text-on-surface-variant">{{ __('capell-search::generic.search_continues', ['query' => $query]) }}</p>
+        <p>{{ __('capell-search::generic.search_continues', ['query' => $query]) }}</p>
         <div class="mt-6">
             {{ $results->links('pagination::simple-tailwind') }}
         </div>
     @elseif ($results->isEmpty())
-        <p class="text-on-surface-variant">{{ __('capell-search::generic.no_results', ['query' => $query]) }}</p>
+        <p>{{ __('capell-search::generic.no_results', ['query' => $query]) }}</p>
     @else
-        <p class="text-on-surface-variant mb-4 text-sm">
+        <p class="mb-4 text-sm">
             @if (\Capell\Search\Support\PubliclyReadableSearchPaginator::hasExactTotal($results))
                 {{
                     trans_choice('capell-search::generic.results_count', $results->total(), [
@@ -42,13 +42,11 @@
                     $clickTrackingToken = $clickTrackingTokens[$result->url] ?? null;
                 @endphp
 
-                <li
-                    class="border-outline/70 bg-surface-lowest rounded-lg border p-4 shadow-sm"
-                >
+                <li class="search-card rounded-lg border p-4 shadow-sm">
                     <h2 class="text-lg font-semibold">
                         <a
                             href="{{ $result->url }}"
-                            class="text-on-surface hover:text-primary hover:underline"
+                            class="hover:underline"
                             data-site-search-click
                             data-site-search-query="{{ $query }}"
                             @if (is_string($clickTrackingToken) && $clickTrackingToken !== '')
@@ -61,10 +59,10 @@
                             {!! $highlightedResult['title'] ?? e($result->title) !!}
                         </a>
                     </h2>
-                    <p class="text-on-surface-variant mt-1 text-sm">
+                    <p class="mt-1 text-sm">
                         {!! $highlightedResult['excerpt'] ?? e($result->excerpt) !!}
                     </p>
-                    <p class="text-outline-variant mt-2 text-xs uppercase">{{ $result->typeLabel ?? $result->type }}</p>
+                    <p class="mt-2 text-xs uppercase">{{ $result->typeLabel ?? $result->type }}</p>
                 </li>
             @endforeach
         </ol>
@@ -73,7 +71,7 @@
         </div>
     @endif
     @if ($results instanceof \Capell\Search\Support\ExpandedSearchPaginator && $results->truncated)
-        <p class="text-on-surface-variant mt-4 text-sm">{{ __('capell-search::generic.results_limited') }}</p>
+        <p class="mt-4 text-sm">{{ __('capell-search::generic.results_limited') }}</p>
     @endif
 </section>
 

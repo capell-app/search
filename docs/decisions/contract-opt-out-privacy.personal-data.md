@@ -6,4 +6,4 @@ The search package does not register a Core privacy exporter and eraser, althoug
 
 ## Reason
 
-Search logs are pseudonymous (address and browser hashes, no account), not findable by email or account.
+Search logs hold no trace of who searched: the address and browser columns stay empty. Rows from before that hold hashes, not findable by email or account, until they are cleaned up.

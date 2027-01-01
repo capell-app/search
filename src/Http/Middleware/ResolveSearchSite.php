@@ -10,6 +10,7 @@ use Capell\Core\Exceptions\UrlSiteDomainNotFoundException;
 use Capell\Core\Support\SiteAccess\SiteAccessPolicyRegistry;
 use Capell\Frontend\Support\Loader\SiteLoader;
 use Capell\Frontend\Support\Loader\SiteResolver;
+use Capell\Search\Support\SearchAddress;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,7 @@ final class ResolveSearchSite
     public function handle(Request $request, Closure $next): Response
     {
         try {
-            [$site, $language, $domain] = SiteResolver::resolve($request->url(), SiteLoader::getSites());
+            [$site, $language, $domain] = SiteResolver::resolve(SearchAddress::ofSite($request), SiteLoader::getSites());
         } catch (SiteDomainNotFoundException|UrlSiteDomainNotFoundException) {
             abort(404);
         } catch (Throwable $throwable) {
@@ -33,7 +34,7 @@ final class ResolveSearchSite
             abort(404);
         }
 
-        abort_unless($site->status === true, 404);
+        abort_unless($site->status === true && SearchAddress::namesSite($request, $domain), 404);
 
         $policy = resolve(SiteAccessPolicyRegistry::class)->resolve(new SiteAccessContextData(
             request: $request,

@@ -3,5 +3,5 @@
 declare(strict_types=1);
 
 return [
-    'description' => 'Websuche in Produktionsqualität für Capell mit relevanzoptimierten Ergebnissen, Synonymen, Toleranz gegenüber Tippfehlern, redaktionell hervorgehobenen Treffern und Suchauswertungen im Admin-Bereich.',
+    'description' => 'Die Suche auf Ihrer Website: eine Schaltfläche im Kopf der Seite, passende Seiten schon beim Tippen und eine Ergebnisseite, die Sie mit Synonymen, Tippfehlerkorrekturen und hervorgehobenen Ergebnissen steuern.',
 ];

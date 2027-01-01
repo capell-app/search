@@ -5,12 +5,12 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "6fa4342c721aeaf7fb532145c023c91e31a6fec7",
+                "commit": "511feb9a71fe89e480e2bcf4bcd6d2c50ddb24d4",
                 "providers": {
-                    "Providers/AdminServiceProvider.php": "8bf7c5bfda23ca8eb8fb76212af8366a3079a38c19e62a6aea1aaa9f9b29ac53",
+                    "Providers/AdminServiceProvider.php": "ea8da173105d200aef6da143f4797e0257334023d3a0c0acd4241eb94ab6500e",
                     "Providers/ConsoleServiceProvider.php": "4eed3a1c6cfac4206035d6c81d1f53b5f56e489d0ea571e95171888b2b8819c9",
                     "Providers/MigrationMetadataServiceProvider.php": "b2d96ba08fa3cbd69cb6df0125fd0c6b3e8c75cc8752971227b8141bf5c93599",
-                    "Providers/SearchServiceProvider.php": "3dc8a20b32c55d8fe984a640409b0d4ce1c556ce234ab8cef714ffbeda6d3cf3"
+                    "Providers/SearchServiceProvider.php": "6551cbd6e2fa7b217d1d6de03f4c35d5788c8e4f207901e0c1842917f48825de"
                 },
                 "configure": "packages/search/tests/Integration/Providers/Fixtures/log-hash-secret.php"
             },
@@ -96,7 +96,6 @@
                         "excerpt_length": 200,
                         "filters.enabled": true,
                         "filters.facet_groups": true,
-                        "hash_visitor_data": true,
                         "health.scout_indexes": [],
                         "honor_privacy_signals": true,
                         "keyboard_shortcuts.enabled": true,
@@ -155,9 +154,7 @@
                         "type_labels": [],
                         "typo_corrections": [],
                         "typo_max_distance": 1,
-                        "typo_terms": [],
-                        "visitor_hash_rotation_days": 30,
-                        "visitor_hash_secret": "<secret>"
+                        "typo_terms": []
                     }
                 },
                 "config-keys": [
@@ -204,7 +201,6 @@
                     "capell-search.filters",
                     "capell-search.filters.enabled",
                     "capell-search.filters.facet_groups",
-                    "capell-search.hash_visitor_data",
                     "capell-search.health",
                     "capell-search.health.scout_indexes",
                     "capell-search.honor_privacy_signals",
@@ -270,9 +266,7 @@
                     "capell-search.type_labels",
                     "capell-search.typo_corrections",
                     "capell-search.typo_max_distance",
-                    "capell-search.typo_terms",
-                    "capell-search.visitor_hash_rotation_days",
-                    "capell-search.visitor_hash_secret"
+                    "capell-search.typo_terms"
                 ],
                 "config-values": {
                     "app.providers": [
@@ -688,6 +682,24 @@
                         "Capell\\Search\\Health\\SearchHealthCheck"
                     ]
                 ],
+                "middleware": {
+                    "groups": {
+                        "capell-frontend": [
+                            "Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite"
+                        ]
+                    }
+                },
+                "middleware-positions": {
+                    "groups": {
+                        "capell-frontend": [
+                            {
+                                "after": "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
+                                "before": "Capell\\Frontend\\Http\\Middleware\\RedirectExtraSlashes",
+                                "entry": "Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite"
+                            }
+                        ]
+                    }
+                },
                 "models": {
                     "SearchLog": "Capell\\Search\\Models\\SearchLog"
                 },
@@ -792,6 +804,14 @@
                         "Capell\\Admin\\Support\\CapellAdminManager",
                         "admin",
                         "context"
+                    ],
+                    [
+                        "frontend-route-middleware",
+                        "frontend-middleware:Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite",
+                        "Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite",
+                        "Capell\\Frontend\\Support\\Routing\\FrontendRouteMiddlewareRegistry",
+                        "frontend",
+                        "context"
                     ]
                 ],
                 "receipts": {
@@ -817,6 +837,13 @@
                             "dashboard-widget",
                             "dashboard-widget:Capell\\Search\\Filament\\Widgets\\ZeroResultSearchesFilamentWidget",
                             "Capell\\Search\\Filament\\Widgets\\ZeroResultSearchesFilamentWidget"
+                        ]
+                    ],
+                    "frontend-route-middleware": [
+                        [
+                            "frontend-route-middleware",
+                            "frontend-middleware:Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite",
+                            "Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite"
                         ]
                     ],
                     "model": [
@@ -936,7 +963,7 @@
                                     "key": "search_overview.unique_queries",
                                     "label": [
                                         "<package>/src/Providers/AdminServiceProvider.php",
-                                        "Capell\\Search\\Providers\\AdminServiceProvider():string bound=Capell\\Search\\Providers\\AdminServiceProvider source=9d6da5d67fce4c506ff3b95d529e09b0",
+                                        "Capell\\Search\\Providers\\AdminServiceProvider():string bound=Capell\\Search\\Providers\\AdminServiceProvider source=ac9e0d587b9786bc86ceb0d894fd16d1",
                                         []
                                     ],
                                     "section": null,
@@ -985,7 +1012,7 @@
                                     "url": null,
                                     "value": [
                                         "<package>/src/Providers/AdminServiceProvider.php",
-                                        "Capell\\Search\\Providers\\AdminServiceProvider():string bound=Capell\\Search\\Providers\\AdminServiceProvider source=73efef79ced6e4062a39b7095d0f88b4",
+                                        "Capell\\Search\\Providers\\AdminServiceProvider():string bound=Capell\\Search\\Providers\\AdminServiceProvider source=6ba0fa8e1dc2de8c1a5f96242683a507",
                                         []
                                     ]
                                 }
@@ -1011,6 +1038,20 @@
                     "Capell\\Core\\Support\\CapellCoreManager": {
                         "models": {
                             "SearchLog": "Capell\\Search\\Models\\SearchLog"
+                        },
+                        "vendorAssets": {
+                            "tailwind_source": [
+                                [
+                                    "Capell\\Core\\Data\\VendorAssetData",
+                                    {
+                                        "condition": null,
+                                        "packageName": "capell-app/search",
+                                        "secondaryValue": null,
+                                        "type": "tailwind_source",
+                                        "value": "resources/views/**/*.blade.php"
+                                    }
+                                ]
+                            ]
                         }
                     },
                     "Capell\\Core\\Support\\Migration\\MigrationRootRegistry": {
@@ -1076,6 +1117,11 @@
                                 ]
                             ]
                         }
+                    },
+                    "Capell\\Frontend\\Support\\Routing\\FrontendRouteMiddlewareRegistry": {
+                        "middleware": [
+                            "Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite"
+                        ]
                     }
                 },
                 "routes": [
@@ -1139,7 +1185,7 @@
                 "schedule": [
                     [
                         "'<php>' 'artisan' search:purge",
-                        "0 0 1 * *",
+                        "0 0 * * *",
                         null,
                         false,
                         null
@@ -1152,6 +1198,9 @@
                     "capell.upgrade-steps": [
                         "Capell\\Search\\Upgrade\\EncryptSearchLogPiiStep",
                         "Capell\\Search\\Upgrade\\RehashSearchLogsStep"
+                    ],
+                    "capell.upgrade-tasks": [
+                        "Capell\\Search\\Upgrade\\CreateSearchLogSecretUpgradeTask"
                     ]
                 },
                 "tags": {
@@ -1161,8 +1210,23 @@
                     "capell.upgrade-steps": [
                         "Capell\\Search\\Upgrade\\EncryptSearchLogPiiStep",
                         "Capell\\Search\\Upgrade\\RehashSearchLogsStep"
+                    ],
+                    "capell.upgrade-tasks": [
+                        "Capell\\Search\\Upgrade\\CreateSearchLogSecretUpgradeTask"
                     ]
                 },
+                "vendor-assets": [
+                    [
+                        "Capell\\Core\\Data\\VendorAssetData",
+                        {
+                            "condition": null,
+                            "packageName": "capell-app/search",
+                            "secondaryValue": null,
+                            "type": "tailwind_source",
+                            "value": "resources/views/**/*.blade.php"
+                        }
+                    ]
+                ],
                 "views": {
                     "capell-search": ["<package>/resources/views"]
                 }
@@ -1238,7 +1302,6 @@
                         "excerpt_length": 200,
                         "filters.enabled": true,
                         "filters.facet_groups": true,
-                        "hash_visitor_data": true,
                         "health.scout_indexes": [],
                         "honor_privacy_signals": true,
                         "keyboard_shortcuts.enabled": true,
@@ -1297,9 +1360,7 @@
                         "type_labels": [],
                         "typo_corrections": [],
                         "typo_max_distance": 1,
-                        "typo_terms": [],
-                        "visitor_hash_rotation_days": 30,
-                        "visitor_hash_secret": "<secret>"
+                        "typo_terms": []
                     }
                 },
                 "config-keys": [
@@ -1346,7 +1407,6 @@
                     "capell-search.filters",
                     "capell-search.filters.enabled",
                     "capell-search.filters.facet_groups",
-                    "capell-search.hash_visitor_data",
                     "capell-search.health",
                     "capell-search.health.scout_indexes",
                     "capell-search.honor_privacy_signals",
@@ -1412,9 +1472,7 @@
                     "capell-search.type_labels",
                     "capell-search.typo_corrections",
                     "capell-search.typo_max_distance",
-                    "capell-search.typo_terms",
-                    "capell-search.visitor_hash_rotation_days",
-                    "capell-search.visitor_hash_secret"
+                    "capell-search.typo_terms"
                 ],
                 "config-values": {
                     "app.providers": [
@@ -1450,19 +1508,115 @@
                     "capell.upgrade-steps": [
                         "Capell\\Search\\Upgrade\\EncryptSearchLogPiiStep",
                         "Capell\\Search\\Upgrade\\RehashSearchLogsStep"
+                    ],
+                    "capell.upgrade-tasks": [
+                        "Capell\\Search\\Upgrade\\CreateSearchLogSecretUpgradeTask"
                     ]
                 },
                 "tags": {
                     "capell.upgrade-steps": [
                         "Capell\\Search\\Upgrade\\EncryptSearchLogPiiStep",
                         "Capell\\Search\\Upgrade\\RehashSearchLogsStep"
+                    ],
+                    "capell.upgrade-tasks": [
+                        "Capell\\Search\\Upgrade\\CreateSearchLogSecretUpgradeTask"
                     ]
                 },
                 "views": {
                     "capell-search": ["<package>/resources/views"]
                 }
             },
-            "removableUninstalledSurfaces": []
+            "removableUninstalledSurfaces": [],
+            "installationReceiptEmissions": [
+                [
+                    "frontend-route-middleware",
+                    "frontend-middleware:Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite",
+                    "Capell\\Search\\Http\\Middleware\\AnswerSearchBelowSite",
+                    "Capell\\Frontend\\Support\\Routing\\FrontendRouteMiddlewareRegistry",
+                    "frontend",
+                    "context"
+                ],
+                [
+                    "model",
+                    "model:Capell\\Search\\Models\\SearchLog",
+                    "Capell\\Search\\Models\\SearchLog",
+                    "Capell\\Core\\Support\\CapellCoreManager",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "render-hook",
+                    "header-search",
+                    "Capell\\Search\\Support\\RenderHooks\\RegisterHeaderSearchHook",
+                    "Capell\\Frontend\\Support\\Render\\RenderHookRegistry",
+                    "frontend",
+                    "context"
+                ],
+                [
+                    "render-hook",
+                    "header-search",
+                    "Capell\\Search\\Support\\RenderHooks\\RegisterHeaderSearchHook",
+                    "Capell\\Frontend\\Support\\Render\\FrontendHookRegistrar",
+                    null,
+                    "context"
+                ],
+                [
+                    "admin-page",
+                    "extension-management-surface:capell-app/search:settings:search",
+                    "Capell\\Admin\\Data\\Extensions\\ExtensionManagementSurfaceData",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
+                    "context"
+                ],
+                [
+                    "overview-stat",
+                    "overview-stat:search_overview",
+                    "Capell\\Admin\\Data\\Dashboard\\CapellOverviewStatDefinitionData",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
+                    "context"
+                ],
+                [
+                    "overview-stat",
+                    "overview-stat:search_overview.unique_queries",
+                    "Capell\\Admin\\Data\\Dashboard\\CapellOverviewStatDefinitionData",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
+                    "context"
+                ],
+                [
+                    "overview-stat",
+                    "overview-stat:search_overview.zero_result_rate",
+                    "Capell\\Admin\\Data\\Dashboard\\CapellOverviewStatDefinitionData",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
+                    "context"
+                ],
+                [
+                    "dashboard-widget",
+                    "dashboard-widget:Capell\\Search\\Filament\\Widgets\\TopSearchesFilamentWidget",
+                    "Capell\\Search\\Filament\\Widgets\\TopSearchesFilamentWidget",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
+                    "context"
+                ],
+                [
+                    "dashboard-widget",
+                    "dashboard-widget:Capell\\Search\\Filament\\Widgets\\TrendingSearchesFilamentWidget",
+                    "Capell\\Search\\Filament\\Widgets\\TrendingSearchesFilamentWidget",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
+                    "context"
+                ],
+                [
+                    "dashboard-widget",
+                    "dashboard-widget:Capell\\Search\\Filament\\Widgets\\ZeroResultSearchesFilamentWidget",
+                    "Capell\\Search\\Filament\\Widgets\\ZeroResultSearchesFilamentWidget",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
+                    "context"
+                ]
+            ]
         }
     }
 }

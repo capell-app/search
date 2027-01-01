@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Search\Providers;
 
 use Capell\Core\Contracts\Agent\AgentPageSearch;
+use Capell\Core\Data\VendorAssetData;
 use Capell\Core\Events\FrontendSurrogateKeysInvalidated;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Language;
@@ -21,7 +22,9 @@ use Capell\Core\Support\Settings\SettingsGroupMetadata;
 use Capell\Core\Support\TableName;
 use Capell\Frontend\Enums\RenderHookLocation;
 use Capell\Frontend\Events\FrontendRenderPreparing;
+use Capell\Frontend\Http\Middleware\RedirectExtraSlashes;
 use Capell\Frontend\Support\Render\FrontendHookRegistrar;
+use Capell\Frontend\Support\Routing\FrontendRouteMiddlewareRegistry;
 use Capell\Search\Actions\FlushSiteDiscoverySearchRegistryAction;
 use Capell\Search\Actions\RegisterConfiguredSearchableSourcesAction;
 use Capell\Search\Actions\ResolveSearchDriverAction;
@@ -33,6 +36,7 @@ use Capell\Search\Drivers\ScoutSearch;
 use Capell\Search\Drivers\SiteDiscoverySearch;
 use Capell\Search\Enums\SearchDriver;
 use Capell\Search\Filament\Settings\SearchSettingsSchema;
+use Capell\Search\Http\Middleware\AnswerSearchBelowSite;
 use Capell\Search\Integrations\Agent\AgentPageSearchAdapter;
 use Capell\Search\Models\SearchLog;
 use Capell\Search\Settings\SearchSettings;
@@ -40,6 +44,7 @@ use Capell\Search\Support\PubliclyReadableSearch;
 use Capell\Search\Support\PublicSearchSwitch;
 use Capell\Search\Support\RenderHooks\RegisterHeaderSearchHook;
 use Capell\Search\Support\SearchableSourceRegistry;
+use Capell\Search\Upgrade\CreateSearchLogSecretUpgradeTask;
 use Capell\Search\Upgrade\EncryptSearchLogPiiStep;
 use Capell\Search\Upgrade\RehashSearchLogsStep;
 use Filament\Support\Icons\Heroicon;
@@ -93,6 +98,7 @@ final class SearchServiceProvider extends AbstractPackageServiceProvider
                 '2026_11_23_000002_encrypt_plain_text_homepage_search_logs',
                 '2026_12_12_000001_convert_search_timestamp_columns_to_datetime',
                 '2026_12_13_000001_widen_encrypted_search_log_columns',
+                '2026_12_30_000010_index_the_columns_search_looks_up',
             ]);
         }
 
@@ -120,6 +126,7 @@ final class SearchServiceProvider extends AbstractPackageServiceProvider
 
         $this->app->scoped(PublicSearchSwitch::class);
         $this->app->tag([EncryptSearchLogPiiStep::class, RehashSearchLogsStep::class], EncryptSearchLogPiiStep::TAG);
+        $this->app->tag([CreateSearchLogSecretUpgradeTask::class], CreateSearchLogSecretUpgradeTask::TAG);
 
         $this->registerSearchBinding();
     }
@@ -136,9 +143,11 @@ final class SearchServiceProvider extends AbstractPackageServiceProvider
     protected function bootInstalledRuntime(): void
     {
         $this->registerAgentPageSearchBinding();
+        CapellCore::registerVendorAsset(VendorAssetData::tailwindSource('resources/views/**/*.blade.php', self::$packageName));
 
         $this
             ->registerRoutes()
+            ->registerSearchBelowSites()
             ->registerModels()
             ->registerRegistryInvalidation()
             ->registerSettings()
@@ -216,6 +225,20 @@ final class SearchServiceProvider extends AbstractPackageServiceProvider
         RouteGroupIsolation::run($this->app->make(Router::class), function (): void {
             $this->loadRoutesFrom(__DIR__ . '/../../routes/web.php');
         });
+
+        return $this;
+    }
+
+    private function registerSearchBelowSites(): self
+    {
+        // Before the language, the session and the page cache: the search route brings its own.
+        $this->callAfterResolving(
+            FrontendRouteMiddlewareRegistry::class,
+            static fn (FrontendRouteMiddlewareRegistry $registry): FrontendRouteMiddlewareRegistry => $registry->insertBefore(
+                RedirectExtraSlashes::class,
+                [AnswerSearchBelowSite::class],
+            ),
+        );
 
         return $this;
     }

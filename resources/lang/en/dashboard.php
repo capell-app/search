@@ -13,6 +13,7 @@ return [
     'top_searches' => 'Top searches',
     'trend' => 'Trend',
     'trending_searches' => 'Trending searches',
+    'unique_queries' => 'Different searches',
     'zero_result_rate' => 'Zero-result rate',
     'zero_result_searches' => 'Zero result searches',
 ];

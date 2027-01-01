@@ -62,7 +62,8 @@ final class SanitizeSearchResultAction
         $path = (string) ($parts['path'] ?? ($scheme === '' ? $url : '/'));
 
         foreach ($this->blockedPathPrefixes() as $prefix) {
-            if (str_starts_with('/' . ltrim($path, '/'), '/' . ltrim($prefix, '/'))) {
+            // The whole part of the path: "/cp" keeps "/cp/users" out, not a page at "/cpd-courses".
+            if (str_starts_with('/' . trim($path, '/') . '/', rtrim('/' . ltrim($prefix, '/'), '/') . '/')) {
                 return null;
             }
         }

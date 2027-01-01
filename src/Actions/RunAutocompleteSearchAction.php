@@ -11,7 +11,9 @@ use Capell\Search\Data\AutocompleteSearchResultData;
 use Capell\Search\Data\SearchFilterData;
 use Capell\Search\Data\SearchQueryMetadataData;
 use Capell\Search\Data\SearchResultData;
+use Capell\Search\Support\SearchAddress;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
@@ -29,7 +31,8 @@ final readonly class RunAutocompleteSearchAction
 
     public function handle(Request $request): AutocompleteSearchResponseData
     {
-        $query = (string) $request->query('q', '');
+        $typed = $request->query('q');
+        $query = is_string($typed) ? $typed : '';
         $normalizedQuery = NormalizeSearchQueryAction::run($query);
         $minimumLength = $this->integerSetting(
             'minimum_query_length',
@@ -62,26 +65,11 @@ final readonly class RunAutocompleteSearchAction
             return $this->emptyResponse($query, $minimumLength, $filters, $metadata);
         }
 
-        $results = $this->search->search(
-            query: (string) $normalizedQuery,
-            perPage: $limit,
-            page: 1,
-            siteId: $siteId,
-            languageId: $languageId,
-            filters: $filters,
-        );
-
-        /** @var list<SearchResultData> $items */
-        $items = $results->items();
-
         return new AutocompleteSearchResponseData(
             query: $query,
             minimumLength: $minimumLength,
-            results: array_values(collect($items)
-                ->map(static fn (SearchResultData $result): ?SearchResultData => SanitizeSearchResultAction::run($result))
-                ->filter()
-                ->take($limit)
-                ->map(fn (SearchResultData $result): AutocompleteSearchResultData => new AutocompleteSearchResultData(
+            results: array_values($this->matches($metadata->expanded, $limit, $siteId, $languageId, $filters)
+                ->map(static fn (SearchResultData $result): AutocompleteSearchResultData => new AutocompleteSearchResultData(
                     title: $result->title,
                     url: $result->url,
                     excerpt: $result->excerpt,
@@ -89,7 +77,6 @@ final readonly class RunAutocompleteSearchAction
                     typeLabel: $result->typeLabel ?? ResolveSearchResultTypeLabelAction::run($result->type),
                     score: $result->score,
                 ))
-                ->values()
                 ->all()),
             querySuggestions: $this->querySuggestions(
                 query: (string) $normalizedQuery,
@@ -101,6 +88,47 @@ final readonly class RunAutocompleteSearchAction
             allResultsUrl: $this->allResultsUrl($query, $filters),
             metadata: $metadata,
         );
+    }
+
+    /**
+     * What the visitor typed comes first. Its synonyms and corrections fill the places that are left, so a word
+     * that finds a page on the results page finds it here too.
+     *
+     * @param  list<string>  $queries
+     * @return Collection<int, SearchResultData>
+     */
+    private function matches(array $queries, int $limit, int $siteId, ?int $languageId, SearchFilterData $filters): Collection
+    {
+        $queries = array_slice($queries, 0, max(1, min(10, $this->integerConfig('capell-search.query_expansion.max_queries', 3))));
+        /** @var Collection<int, SearchResultData> $matches */
+        $matches = new Collection;
+
+        foreach ($queries as $query) {
+            $results = $this->search->search(
+                query: $query,
+                perPage: $limit,
+                page: 1,
+                siteId: $siteId,
+                languageId: $languageId,
+                filters: $filters,
+            );
+
+            foreach ($results->items() as $result) {
+                $safeResult = SanitizeSearchResultAction::run($result);
+
+                if ($safeResult instanceof SearchResultData) {
+                    $matches->push($safeResult);
+                }
+            }
+
+            $matches = $matches->unique(static fn (SearchResultData $result): string => $result->url)->values();
+
+            if ($matches->count() >= $limit) {
+                break;
+            }
+        }
+
+        return $matches->take($limit)->values();
     }
 
     private function emptyResponse(
@@ -131,7 +159,7 @@ final readonly class RunAutocompleteSearchAction
             $parameters['source'] = $filters->sourceKeys;
         }
 
-        return route('capell-frontend.search', $parameters, false);
+        return SearchAddress::results($parameters);
     }
 
     /**

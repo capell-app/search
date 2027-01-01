@@ -11,17 +11,17 @@ use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
- * @method static ?string run(SearchRequestData $data, string $resultUrl)
+ * @method static ?string run(SearchRequestData $data, string $resultUrl, ?int $minimumLength = null)
  */
 final class GenerateSearchClickTokenAction
 {
     use AsFake;
     use AsObject;
 
-    public function handle(SearchRequestData $data, string $resultUrl): ?string
+    public function handle(SearchRequestData $data, string $resultUrl, ?int $minimumLength = null): ?string
     {
         $normalizedQuery = NormalizeSearchQueryAction::run($data->query);
-        $minimumLength = $this->integerSetting(
+        $minimumLength ??= $this->integerSetting(
             'minimum_query_length',
             'capell-search.minimum_query_length',
             2,

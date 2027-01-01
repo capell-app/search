@@ -16,14 +16,12 @@ Public search, autocomplete and click-tracking endpoints resolve the site and la
 | `capell-search.excerpt_length`                     | Generated excerpt length.                                                                                                                                                    |
 | `capell-search.minimum_query_length`               | Rejects short queries.                                                                                                                                                       |
 | `capell-search.record_search_logs`                 | Writes query and click logs.                                                                                                                                                 |
-| `capell-search.hash_visitor_data`                  | Hashes visitor identifiers in logs.                                                                                                                                          |
 | `capell-search.ranking.click_counts_cache_seconds` | Caches click-through aggregate counts used for result boosts; set to `0` to disable.                                                                                         |
 | `capell-search.database.*`                         | Database driver table and column mapping.                                                                                                                                    |
 | `capell-search.database.column_weights`            | Database driver fallback ranking weights for fields such as `title`, `excerpt`, and `body`.                                                                                  |
 | `capell-search.scout.*`                            | Scout model and column mapping.                                                                                                                                              |
-| `capell-search.logs.retention_days`                | Retention window for purge behaviour when no saved setting exists (180 days). The saved Log retention days setting wins.                                                     |
+| `capell-search.logs.retention_days`                | Retention window for purge behaviour when no saved setting exists (180 days). The saved **Keep recorded searches for** setting wins.                                         |
 | `capell-search.logs.hash_secret`                   | `CAPELL_SEARCH_LOG_HASH_SECRET`: keys the query and clicked-result hashes. Required for logging; never falls back to `APP_KEY`. After changing it, run `search:rehash-logs`. |
-| `capell-search.visitor_hash_secret`                | Keys the rotating visitor hashes; falls back to the search log hash secret, never to `APP_KEY`.                                                                              |
 
 The Site Discovery driver is the safe default because it searches Capell's canonical public URL registry instead of assuming page content lives in flat database columns. The database driver expects a flat searchable source. Do not point it at a table whose title, body, URL, or type values live only in nested JSON unless the configured columns can be queried directly. For standard Capell pages, use Site Discovery for URL/title search, a flattened index table/view, a custom `Search` implementation, or Scout. When the database driver falls back to `LIKE`, `database.column_weights` controls the generated `search_score`, so a title match can outrank repeated body matches.
 
@@ -118,7 +116,7 @@ Use package actions instead of writing `SearchLog` rows directly:
 - `RecordSearchResultClickAction`
 - `PurgeSearchLogsAction`
 
-Hash visitor data unless a product requirement says otherwise.
+Search logs hold the words, the number of results and the result opened, never who searched.
 
 Click-through counts are cached briefly on the frontend hot path and scoped to the active site when search receives a site context. Recording a result click through `RecordSearchResultClickAction` invalidates the all-site cache and the clicked log's site-specific cache so boosted result ordering catches up without waiting for the TTL.
 

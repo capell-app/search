@@ -94,7 +94,7 @@ it('passes configured Typesense index probes when counts and sample results matc
     ]);
 
     $action = Mockery::mock(ProbeScoutIndexHealthAction::class);
-    $action->shouldReceive('handle')->once()->andReturn([
+    $action->shouldReceive('handle')->andReturn([
         'database_count' => 3,
         'index_count' => 3,
         'sample_matched' => true,

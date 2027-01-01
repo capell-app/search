@@ -98,7 +98,7 @@
             "type": "scheduled-job",
             "class": "Capell\\Search\\Manifest\\SearchLogPurgeScheduleContribution",
             "command": "search:purge",
-            "frequency": "monthly"
+            "frequency": "daily"
         },
         {
             "type": "console-command",
@@ -141,7 +141,8 @@
                 "2026_11_23_000001_add_hash_key_id_to_search_logs",
                 "2026_11_23_000002_encrypt_plain_text_homepage_search_logs",
                 "2026_12_12_000001_convert_search_timestamp_columns_to_datetime",
-                "2026_12_13_000001_widen_encrypted_search_log_columns"
+                "2026_12_13_000001_widen_encrypted_search_log_columns",
+                "2026_12_30_000010_index_the_columns_search_looks_up"
             ]
         }
     ],
@@ -327,10 +328,15 @@
             },
             {
                 "question": "Does Search keep what visitors type?",
-                "answer": "Searches made on the results page are logged with the query encrypted, unless the browser sends a Do Not Track or Global Privacy Control signal. Logs are kept for 180 days by default, and a monthly clean-up needs Laravel's scheduler running."
+                "answer": "Searches made on the results page are logged with the query encrypted, unless the browser sends a Do Not Track or Global Privacy Control signal. Logs are kept for 180 days by default, and a daily clean-up needs Laravel's scheduler running."
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/search-close-up.webp",
+                "alt": "Site search box with workshop typed in and matching pages listed below.",
+                "caption": "Results appear in the page as a visitor types."
+            },
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
                 "alt": "Marketplace card titled Search with a light and a dark site page, both nearly empty, beside Index, Query and Curate.",

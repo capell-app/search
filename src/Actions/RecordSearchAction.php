@@ -14,6 +14,9 @@ use Lorisleiva\Actions\Concerns\AsJob;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
+ * Records what was searched for and how many results it had, never who searched. A visitor identity that a caller
+ * still passes as the third argument is ignored.
+ *
  * @method static ?SearchLog run(SearchRequestData $data, int $resultsCount, ?SearchVisitorIdentityData $visitorIdentity = null)
  */
 final class RecordSearchAction
@@ -25,7 +28,6 @@ final class RecordSearchAction
     public function handle(
         SearchRequestData $data,
         int $resultsCount,
-        ?SearchVisitorIdentityData $visitorIdentity = null,
     ): ?SearchLog {
         if (! (bool) ResolveSearchSettingAction::run(
             'record_search_logs',
@@ -56,12 +58,6 @@ final class RecordSearchAction
             return null;
         }
 
-        $retainVisitorHashes = (bool) ResolveSearchSettingAction::run(
-            'hash_visitor_data',
-            'capell-search.hash_visitor_data',
-            true,
-        );
-
         // Unguarded: the reference column is added by a later migration, and Eloquent's guard check reads a cached column list.
         $table = (new SearchLog)->getTable();
 
@@ -75,8 +71,6 @@ final class RecordSearchAction
             'normalized_query' => HashSearchRetentionValueAction::run($normalizedQuery),
             'normalized_query_hash' => HashSearchRetentionValueAction::run($normalizedQuery),
             'results_count' => $resultsCount,
-            'ip_hash' => $retainVisitorHashes ? $visitorIdentity?->ipHash : null,
-            'user_agent_hash' => $retainVisitorHashes ? $visitorIdentity?->userAgentHash : null,
             'searched_at' => now(),
         ]));
     }
